@@ -6,6 +6,7 @@ import {
     Lightbulb,
     Medal,
     Settings2,
+    Trash2,
     Trophy,
     Users,
 } from "lucide-react";
@@ -36,12 +37,34 @@ const categoryClasses = {
     product: "bg-rose-100 text-rose-700",
 };
 
+function formatNotificationDate(value: string, language: string) {
+    const date = new Date(value);
+    const now = new Date();
+    const isToday = date.toDateString() === now.toDateString();
+
+    return new Intl.DateTimeFormat(language, {
+        ...(isToday ? {} : { day: "numeric", month: "short" }),
+        hour: "2-digit",
+        minute: "2-digit",
+    }).format(date);
+}
+
 export function NotificationsPage() {
     const { t, i18n } = useTranslation();
     const navigate = useNavigate();
     const { profile } = useAuth();
-    const { notifications, preferences, loading, savingPreferences, error, actions } =
-        useNotifications(profile?.id);
+    const {
+        notifications,
+        preferences,
+        loading,
+        loadingMore,
+        deletingId,
+        clearing,
+        hasMore,
+        savingPreferences,
+        error,
+        actions,
+    } = useNotifications(profile?.id);
     const [filter, setFilter] = useState<"all" | "unread">("all");
     const [showPreferences, setShowPreferences] = useState(false);
 
@@ -56,44 +79,68 @@ export function NotificationsPage() {
         if (deepLink) navigate(deepLink);
     }
 
+    function removeNotification(notificationId: string) {
+        if (window.confirm(t("notifications.deleteConfirm"))) {
+            void actions.remove(notificationId);
+        }
+    }
+
+    function clearNotifications() {
+        if (window.confirm(t("notifications.clearAllConfirm"))) {
+            void actions.clearAll();
+        }
+    }
+
+    const errorKey =
+        error === "save"
+            ? "notifications.saveError"
+            : error === "delete"
+              ? "notifications.deleteError"
+              : "notifications.loadError";
+
     return (
-        <section className="space-y-5">
-            <div className="overflow-hidden rounded-[2rem] bg-slate-950 p-5 text-white shadow-xl sm:p-8">
-                <div className="flex flex-wrap items-start justify-between gap-5">
-                    <div className="flex items-start gap-4">
-                        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[1.4rem] bg-yellow-300 text-slate-950">
-                            <Bell size={27} />
+        <section className="space-y-3 sm:space-y-5">
+            <div className="overflow-hidden rounded-[1.6rem] bg-slate-950 p-4 text-white shadow-xl sm:rounded-[2rem] sm:p-8">
+                <div className="flex flex-wrap items-start justify-between gap-4 sm:gap-5">
+                    <div className="flex min-w-0 items-start gap-3 sm:gap-4">
+                        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-yellow-300 text-slate-950 sm:h-14 sm:w-14 sm:rounded-[1.4rem]">
+                            <Bell size={24} />
                         </span>
-                        <div>
+                        <div className="min-w-0">
                             <p className="text-xs font-black uppercase tracking-[0.22em] text-blue-300">
                                 {t("notifications.eyebrow")}
                             </p>
-                            <h1 className="mt-2 text-2xl font-black sm:text-4xl">
-                                {t("notifications.title")}
+                            <h1 className="mt-1 flex items-center gap-2 text-2xl font-black sm:mt-2 sm:text-4xl">
+                                <span>{t("notifications.title")}</span>
+                                {unreadCount > 0 ? (
+                                    <span className="rounded-full bg-blue-500 px-2 py-1 text-[0.65rem] font-black leading-none text-white sm:text-xs">
+                                        {unreadCount}
+                                    </span>
+                                ) : null}
                             </h1>
-                            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300">
+                            <p className="mt-2 hidden max-w-2xl text-sm leading-6 text-slate-300 sm:block">
                                 {t("notifications.body")}
                             </p>
                         </div>
                     </div>
 
-                    <div className="flex gap-2">
+                    <div className="flex w-full gap-2 sm:w-auto">
                         <button
                             type="button"
                             onClick={() => setShowPreferences((current) => !current)}
-                            className="inline-flex h-11 items-center gap-2 rounded-2xl bg-white/10 px-4 text-sm font-bold transition hover:bg-white/15"
+                            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-white/10 px-2 text-[0.68rem] font-bold transition hover:bg-white/15 sm:h-11 sm:flex-none sm:gap-2 sm:rounded-2xl sm:px-4 sm:text-sm"
                         >
                             <Settings2 size={17} />
-                            <span className="hidden sm:inline">{t("notifications.preferences")}</span>
+                            <span>{t("notifications.preferences")}</span>
                         </button>
                         <button
                             type="button"
                             onClick={() => void actions.markAllRead()}
                             disabled={unreadCount === 0}
-                            className="inline-flex h-11 items-center gap-2 rounded-2xl bg-white px-4 text-sm font-bold text-slate-950 transition disabled:opacity-40"
+                            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-white px-2 text-[0.68rem] font-bold text-slate-950 transition disabled:opacity-40 sm:h-11 sm:flex-none sm:gap-2 sm:rounded-2xl sm:px-4 sm:text-sm"
                         >
                             <CheckCheck size={17} />
-                            <span className="hidden sm:inline">{t("notifications.markAllRead")}</span>
+                            <span>{t("notifications.markAllRead")}</span>
                         </button>
                     </div>
                 </div>
@@ -107,27 +154,40 @@ export function NotificationsPage() {
                 />
             ) : null}
 
-            <div className="flex items-center gap-2 overflow-x-auto rounded-2xl bg-white p-2 shadow-sm">
-                {(["all", "unread"] as const).map((option) => (
-                    <button
-                        key={option}
-                        type="button"
-                        onClick={() => setFilter(option)}
-                        className={`whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-bold transition ${
-                            filter === option
-                                ? "bg-slate-950 text-white"
-                                : "text-slate-500 hover:bg-slate-100"
-                        }`}
-                    >
-                        {t(`notifications.filters.${option}`)}
-                        {option === "unread" && unreadCount > 0 ? ` (${unreadCount})` : ""}
-                    </button>
-                ))}
+            <div className="flex items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm">
+                <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
+                    {(["all", "unread"] as const).map((option) => (
+                        <button
+                            key={option}
+                            type="button"
+                            onClick={() => setFilter(option)}
+                            className={`flex-1 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-bold transition sm:flex-none ${
+                                filter === option
+                                    ? "bg-slate-950 text-white"
+                                    : "text-slate-500 hover:bg-slate-100"
+                            }`}
+                        >
+                            {t(`notifications.filters.${option}`)}
+                            {option === "unread" && unreadCount > 0 ? ` (${unreadCount})` : ""}
+                        </button>
+                    ))}
+                </div>
+                <button
+                    type="button"
+                    onClick={clearNotifications}
+                    disabled={notifications.length === 0 || clearing}
+                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-xl px-2.5 text-xs font-bold text-rose-600 transition hover:bg-rose-50 disabled:opacity-35 sm:px-4 sm:text-sm"
+                >
+                    <Trash2 size={16} />
+                    <span className="hidden sm:inline">
+                        {clearing ? t("notifications.clearing") : t("notifications.clearAll")}
+                    </span>
+                </button>
             </div>
 
             {error ? (
                 <p className="rounded-2xl bg-rose-50 px-4 py-3 text-sm font-semibold text-rose-700">
-                    {t(error === "save" ? "notifications.saveError" : "notifications.loadError")}
+                    {t(errorKey)}
                 </p>
             ) : null}
 
@@ -146,7 +206,7 @@ export function NotificationsPage() {
                     </p>
                 </div>
             ) : (
-                <div className="space-y-3">
+                <div className="overflow-hidden rounded-[1.6rem] border border-slate-200 bg-white shadow-sm sm:rounded-[2rem]">
                     {visibleNotifications.map((notification) => {
                         const Icon = categoryIcons[notification.category];
                         const translationData = notification.data.status
@@ -156,46 +216,68 @@ export function NotificationsPage() {
                               }
                             : notification.data;
                         return (
-                            <button
+                            <div
                                 key={notification.id}
-                                type="button"
-                                onClick={() =>
-                                    void openNotification(notification.id, notification.deepLink)
-                                }
-                                className={`flex w-full items-start gap-3 rounded-[1.6rem] border p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:p-5 ${
+                                className={`group relative flex w-full items-start gap-3 border-b border-slate-100 p-3.5 text-left transition last:border-b-0 hover:bg-slate-50 sm:gap-4 sm:p-5 ${
                                     notification.readAt
-                                        ? "border-slate-200 bg-white"
-                                        : "border-blue-200 bg-blue-50/70"
+                                        ? "bg-white"
+                                        : "bg-blue-50/60"
                                 }`}
                             >
-                                <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${categoryClasses[notification.category]}`}>
-                                    <Icon size={20} />
-                                </span>
-                                <span className="min-w-0 flex-1">
-                                    <span className="flex items-center gap-2">
-                                        <span className="font-black text-slate-950">
-                                            {t(notification.titleKey, translationData)}
+                                {!notification.readAt ? (
+                                    <span className="absolute inset-y-3 left-0 w-1 rounded-r-full bg-blue-600" />
+                                ) : null}
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        void openNotification(notification.id, notification.deepLink)
+                                    }
+                                    className="flex min-w-0 flex-1 items-start gap-3 text-left sm:gap-4"
+                                >
+                                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl sm:h-11 sm:w-11 sm:rounded-2xl ${categoryClasses[notification.category]}`}>
+                                        <Icon size={19} />
+                                    </span>
+                                    <span className="min-w-0 flex-1">
+                                        <span className="flex items-start justify-between gap-2">
+                                            <span className="min-w-0 truncate text-sm font-black text-slate-950 sm:text-base">
+                                                {t(notification.titleKey, translationData)}
+                                            </span>
+                                            <span className="shrink-0 pt-0.5 text-[0.68rem] font-bold uppercase tracking-[0.08em] text-slate-400 sm:text-xs">
+                                                {formatNotificationDate(notification.createdAt, i18n.language)}
+                                            </span>
                                         </span>
-                                        {!notification.readAt ? (
-                                            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-blue-600" />
-                                        ) : null}
+                                        <span className="mt-1 block text-sm leading-5 text-slate-600 sm:leading-6">
+                                            {t(notification.bodyKey, translationData)}
+                                        </span>
                                     </span>
-                                    <span className="mt-1 block text-sm leading-6 text-slate-600">
-                                        {t(notification.bodyKey, translationData)}
-                                    </span>
-                                    <span className="mt-2 block text-xs font-bold uppercase tracking-[0.14em] text-slate-400">
-                                        {new Intl.DateTimeFormat(i18n.language, {
-                                            dateStyle: "medium",
-                                            timeStyle: "short",
-                                        }).format(new Date(notification.createdAt))}
-                                    </span>
-                                </span>
-                                <ChevronRight className="mt-2 shrink-0 text-slate-400" size={18} />
-                            </button>
+                                </button>
+                                <button
+                                    type="button"
+                                    aria-label={t("notifications.deleteOne")}
+                                    title={t("notifications.deleteOne")}
+                                    disabled={deletingId === notification.id}
+                                    onClick={() => removeNotification(notification.id)}
+                                    className="mt-5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-300 transition hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40 sm:mt-4"
+                                >
+                                    <Trash2 size={16} />
+                                </button>
+                                <ChevronRight className="mt-5 hidden shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-slate-500 lg:block" size={18} />
+                            </div>
                         );
                     })}
                 </div>
             )}
+
+            {!loading && hasMore ? (
+                <button
+                    type="button"
+                    onClick={() => void actions.loadMore()}
+                    disabled={loadingMore}
+                    className="w-full rounded-2xl border border-slate-200 bg-white px-5 py-3.5 text-sm font-black text-slate-700 shadow-sm transition hover:border-blue-200 hover:text-blue-700 disabled:opacity-50"
+                >
+                    {loadingMore ? t("notifications.loadingMore") : t("notifications.loadMore")}
+                </button>
+            ) : null}
         </section>
     );
 }

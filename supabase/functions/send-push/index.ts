@@ -120,8 +120,26 @@ Deno.serve(async (request) => {
     ]);
 
     const categoryEnabled = preference?.[`${notification.category}_enabled`] ?? true;
-    if (!preference?.push_enabled || !categoryEnabled || !devices?.length) {
-      return json({ sent: 0, skipped: true });
+    const pushEnabled =
+      !preference?.push_preference_set_at || preference.push_enabled;
+    const skipReasons = [
+      !pushEnabled ? "push_disabled_by_user" : null,
+      !categoryEnabled ? "category_disabled" : null,
+      !devices?.length ? "no_android_devices" : null,
+    ].filter(Boolean);
+
+    if (skipReasons.length > 0) {
+      console.log("Push skipped", {
+        notificationId: notification.id,
+        recipientId: notification.recipient_id,
+        category: notification.category,
+        reasons: skipReasons,
+      });
+      return json({
+        sent: 0,
+        skipped: true,
+        reasons: skipReasons,
+      });
     }
 
     const language: "en" | "es" = profile?.preferred_language === "es" ? "es" : "en";

@@ -165,7 +165,7 @@ export function EventsPage() {
       <Link
         to="/events/create"
         aria-label={t("eventsPage.createEvent")}
-        className="fixed bottom-28 right-4 z-[1500] flex h-14 w-14 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg transition hover:scale-105 hover:bg-blue-700 active:scale-95 md:hidden"
+        className="app-mobile-floating-action fixed z-[1500] flex h-14 w-14 items-center justify-center rounded-full bg-blue-600 text-white shadow-[0_14px_32px_rgba(37,99,235,0.35)] ring-4 ring-white/80 transition hover:scale-105 hover:bg-blue-700 active:scale-95 md:hidden"
       >
         <Plus size={24} />
       </Link>

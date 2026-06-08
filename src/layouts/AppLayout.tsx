@@ -454,7 +454,7 @@ export function AppLayout() {
       </aside>
 
       <main className="app-min-h-screen flex-1 md:ml-72">
-        <div className="app-safe-bottom px-3 pb-6 pt-20 sm:px-4 md:px-8 md:py-8">
+        <div className="app-content-shell px-3 sm:px-4 md:px-8">
           <Outlet />
         </div>
       </main>

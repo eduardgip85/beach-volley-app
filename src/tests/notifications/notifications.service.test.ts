@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
+    deleteAllNotifications,
+    deleteNotification,
     getNotificationPreferences,
     getNotifications,
     getUnreadNotificationCount,
@@ -13,9 +15,11 @@ const mocks = vi.hoisted(() => ({
     eq: vi.fn(),
     order: vi.fn(),
     limit: vi.fn(),
+    range: vi.fn(),
     is: vi.fn(),
     maybeSingle: vi.fn(),
     update: vi.fn(),
+    delete: vi.fn(),
     upsert: vi.fn(),
 }));
 
@@ -24,6 +28,7 @@ vi.mock("../../config/supabase", () => ({
         from: vi.fn(() => ({
             select: mocks.select,
             update: mocks.update,
+            delete: mocks.delete,
             upsert: mocks.upsert,
         })),
     },
@@ -40,12 +45,14 @@ describe("notifications.service", () => {
             maybeSingle: mocks.maybeSingle,
         });
         mocks.order.mockReturnValue({ limit: mocks.limit });
+        mocks.order.mockReturnValue({ range: mocks.range });
         mocks.update.mockReturnValue({ eq: mocks.eq });
+        mocks.delete.mockReturnValue({ eq: mocks.eq });
         mocks.upsert.mockResolvedValue({ error: null });
     });
 
     it("maps notifications from Supabase", async () => {
-        mocks.limit.mockResolvedValue({
+        mocks.range.mockResolvedValue({
             data: [
                 {
                     id: "notification-1",
@@ -66,12 +73,14 @@ describe("notifications.service", () => {
 
         const result = await getNotifications("user-1");
 
-        expect(result[0]).toMatchObject({
+        expect(result.items[0]).toMatchObject({
             recipientId: "user-1",
             actorId: "user-2",
             deepLink: "/friends",
             data: { actorName: "Alex" },
         });
+        expect(result.hasMore).toBe(false);
+        expect(mocks.range).toHaveBeenCalledWith(0, 20);
     });
 
     it("returns the unread count", async () => {
@@ -92,12 +101,23 @@ describe("notifications.service", () => {
         expect(mocks.update).toHaveBeenCalledTimes(2);
     });
 
+    it("deletes one or all notifications", async () => {
+        mocks.eq.mockResolvedValue({ error: null });
+
+        await deleteNotification("notification-1");
+        await deleteAllNotifications("user-1");
+
+        expect(mocks.delete).toHaveBeenCalledTimes(2);
+        expect(mocks.eq).toHaveBeenCalledWith("id", "notification-1");
+        expect(mocks.eq).toHaveBeenCalledWith("recipient_id", "user-1");
+    });
+
     it("uses defaults when preferences do not exist and saves changes", async () => {
         mocks.maybeSingle.mockResolvedValue({ data: null, error: null });
 
         const preferences = await getNotificationPreferences("user-1");
         expect(preferences.eventsEnabled).toBe(true);
-        expect(preferences.pushEnabled).toBe(false);
+        expect(preferences.pushEnabled).toBe(true);
 
         await saveNotificationPreferences("user-1", {
             ...preferences,

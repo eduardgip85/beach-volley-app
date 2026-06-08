@@ -55,6 +55,23 @@ textarea {
   padding-right: var(--safe-area-right);
 }
 
+.app-content-shell {
+  padding-top: calc(5rem + var(--safe-area-top));
+  padding-bottom: calc(6rem + var(--safe-area-bottom));
+}
+
+.app-mobile-floating-action {
+  right: calc(1rem + var(--safe-area-right));
+  bottom: calc(1rem + var(--safe-area-bottom));
+}
+
+@media (min-width: 768px) {
+  .app-content-shell {
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+  }
+}
+
 .cookie-consent-safe {
   left: calc(0.75rem + var(--safe-area-left));
   right: calc(0.75rem + var(--safe-area-right));

@@ -43,10 +43,11 @@ export function PushNotificationsBoot() {
 
       const { data } = await supabase
         .from("notification_preferences")
-        .select("push_enabled")
+        .select("push_enabled, push_preference_set_at")
         .eq("user_id", profile.id)
         .maybeSingle();
-      if (data?.push_enabled) {
+      const pushEnabled = !data?.push_preference_set_at || data.push_enabled;
+      if (pushEnabled) {
         await registerForPushNotifications();
       }
     }

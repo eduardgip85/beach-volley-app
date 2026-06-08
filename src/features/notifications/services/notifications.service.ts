@@ -5,6 +5,7 @@ import type {
 } from "../types/notification.types";
 
 export const NOTIFICATIONS_UPDATED_EVENT = "notifications:updated";
+export const NOTIFICATIONS_PAGE_SIZE = 20;
 
 interface NotificationRow {
     id: string;
@@ -23,6 +24,7 @@ interface NotificationRow {
 interface NotificationPreferencesRow {
     in_app_enabled: boolean;
     push_enabled: boolean;
+    push_preference_set_at: string | null;
     friends_enabled: boolean;
     events_enabled: boolean;
     results_enabled: boolean;
@@ -32,7 +34,7 @@ interface NotificationPreferencesRow {
 
 const defaultPreferences: NotificationPreferences = {
     inAppEnabled: true,
-    pushEnabled: false,
+    pushEnabled: true,
     friendsEnabled: true,
     eventsEnabled: true,
     resultsEnabled: true,
@@ -63,7 +65,7 @@ function mapNotification(row: NotificationRow): AppNotification {
 function mapPreferences(row: NotificationPreferencesRow): NotificationPreferences {
     return {
         inAppEnabled: row.in_app_enabled,
-        pushEnabled: row.push_enabled,
+        pushEnabled: row.push_preference_set_at ? row.push_enabled : true,
         friendsEnabled: row.friends_enabled,
         eventsEnabled: row.events_enabled,
         resultsEnabled: row.results_enabled,
@@ -72,16 +74,23 @@ function mapPreferences(row: NotificationPreferencesRow): NotificationPreference
     };
 }
 
-export async function getNotifications(userId: string) {
+export async function getNotifications(
+    userId: string,
+    offset = 0,
+    limit = NOTIFICATIONS_PAGE_SIZE
+) {
     const { data, error } = await supabase
         .from("notifications")
         .select("id, recipient_id, actor_id, category, type, title_key, body_key, data, deep_link, read_at, created_at")
         .eq("recipient_id", userId)
         .order("created_at", { ascending: false })
-        .limit(100);
+        .range(offset, offset + limit);
 
     if (error) throw error;
-    return data.map((row) => mapNotification(row as NotificationRow));
+    return {
+        items: data.slice(0, limit).map((row) => mapNotification(row as NotificationRow)),
+        hasMore: data.length > limit,
+    };
 }
 
 export async function getUnreadNotificationCount(userId: string) {
@@ -116,10 +125,30 @@ export async function markAllNotificationsRead(userId: string) {
     notifyUpdated();
 }
 
+export async function deleteNotification(notificationId: string) {
+    const { error } = await supabase
+        .from("notifications")
+        .delete()
+        .eq("id", notificationId);
+
+    if (error) throw error;
+    notifyUpdated();
+}
+
+export async function deleteAllNotifications(userId: string) {
+    const { error } = await supabase
+        .from("notifications")
+        .delete()
+        .eq("recipient_id", userId);
+
+    if (error) throw error;
+    notifyUpdated();
+}
+
 export async function getNotificationPreferences(userId: string) {
     const { data, error } = await supabase
         .from("notification_preferences")
-        .select("in_app_enabled, push_enabled, friends_enabled, events_enabled, results_enabled, tournaments_enabled, product_enabled")
+        .select("in_app_enabled, push_enabled, push_preference_set_at, friends_enabled, events_enabled, results_enabled, tournaments_enabled, product_enabled")
         .eq("user_id", userId)
         .maybeSingle();
 
@@ -135,6 +164,7 @@ export async function saveNotificationPreferences(
         user_id: userId,
         in_app_enabled: preferences.inAppEnabled,
         push_enabled: preferences.pushEnabled,
+        push_preference_set_at: new Date().toISOString(),
         friends_enabled: preferences.friendsEnabled,
         events_enabled: preferences.eventsEnabled,
         results_enabled: preferences.resultsEnabled,

@@ -21,6 +21,7 @@ sql/*
 !sql/2026-06-08_notifications.sql
 !sql/2026-06-08_account_deletion_requests.sql
 !sql/2026-06-08_push_notifications.sql
+!sql/2026-06-08_push_opt_out_default.sql
 !supabase/
 supabase/*
 !supabase/functions/
@@ -35,6 +36,9 @@ supabase/functions/*
 # Mobile credentials must never be committed
 android/app/google-services.json
 firebase-service-account*.json
+*.jks
+*.keystore
+keystore.properties
 
 # Editor directories and files
 .vscode/*

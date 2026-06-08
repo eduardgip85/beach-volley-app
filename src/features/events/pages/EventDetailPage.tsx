@@ -1312,7 +1312,7 @@ export function EventDetailPage() {
       <button
         type="button"
         onClick={scrollToSummary}
-        className="fixed bottom-5 right-5 z-[2000] inline-flex items-center gap-2 rounded-full bg-slate-950 px-4 py-3 text-sm font-bold text-white shadow-[0_16px_40px_rgba(15,23,42,0.28)] transition hover:bg-slate-800 md:hidden"
+        className="app-mobile-floating-action fixed z-[2000] inline-flex items-center gap-2 rounded-full bg-slate-950 px-4 py-3 text-sm font-bold text-white shadow-[0_16px_40px_rgba(15,23,42,0.28)] transition hover:bg-slate-800 md:hidden"
       >
         <ArrowDownToLine size={16} />
         {t("eventDetail.mobileSummaryCta")}

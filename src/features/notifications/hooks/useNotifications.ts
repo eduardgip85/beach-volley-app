@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../../config/supabase";
 import {
+    deleteAllNotifications,
+    deleteNotification,
     getNotificationPreferences,
     getNotifications,
     markAllNotificationsRead,
@@ -23,6 +25,10 @@ export function useNotifications(userId?: string) {
     const [preferences, setPreferences] = useState<NotificationPreferences | null>(null);
     const [loading, setLoading] = useState(true);
     const [savingPreferences, setSavingPreferences] = useState(false);
+    const [loadingMore, setLoadingMore] = useState(false);
+    const [deletingId, setDeletingId] = useState<string | null>(null);
+    const [clearing, setClearing] = useState(false);
+    const [hasMore, setHasMore] = useState(false);
     const [error, setError] = useState("");
 
     useEffect(() => {
@@ -32,12 +38,13 @@ export function useNotifications(userId?: string) {
 
         async function refresh() {
             try {
-                const [items, nextPreferences] = await Promise.all([
+                const [page, nextPreferences] = await Promise.all([
                     getNotifications(currentUserId),
                     getNotificationPreferences(currentUserId),
                 ]);
                 if (!active) return;
-                setNotifications(items);
+                setNotifications(page.items);
+                setHasMore(page.hasMore);
                 setPreferences(nextPreferences);
                 setError("");
             } catch (loadError) {
@@ -94,6 +101,57 @@ export function useNotifications(userId?: string) {
         await markAllNotificationsRead(userId);
     }
 
+    async function loadMore() {
+        if (!userId || loadingMore || !hasMore) return;
+        setLoadingMore(true);
+        try {
+            const page = await getNotifications(userId, notifications.length);
+            setNotifications((items) => [
+                ...items,
+                ...page.items.filter(
+                    (notification) => !items.some((item) => item.id === notification.id)
+                ),
+            ]);
+            setHasMore(page.hasMore);
+            setError("");
+        } catch (loadError) {
+            console.error(loadError);
+            setError("load");
+        } finally {
+            setLoadingMore(false);
+        }
+    }
+
+    async function remove(notificationId: string) {
+        setDeletingId(notificationId);
+        try {
+            await deleteNotification(notificationId);
+            setNotifications((items) => items.filter((item) => item.id !== notificationId));
+            setError("");
+        } catch (deleteError) {
+            console.error(deleteError);
+            setError("delete");
+        } finally {
+            setDeletingId(null);
+        }
+    }
+
+    async function clearAll() {
+        if (!userId) return;
+        setClearing(true);
+        try {
+            await deleteAllNotifications(userId);
+            setNotifications([]);
+            setHasMore(false);
+            setError("");
+        } catch (deleteError) {
+            console.error(deleteError);
+            setError("delete");
+        } finally {
+            setClearing(false);
+        }
+    }
+
     async function savePreferences(nextPreferences: NotificationPreferences) {
         if (!userId) return;
         setSavingPreferences(true);
@@ -120,8 +178,12 @@ export function useNotifications(userId?: string) {
         notifications,
         preferences,
         loading,
+        loadingMore,
+        deletingId,
+        clearing,
+        hasMore,
         savingPreferences,
         error,
-        actions: { markRead, markAllRead, savePreferences },
+        actions: { markRead, markAllRead, loadMore, remove, clearAll, savePreferences },
     };
 }

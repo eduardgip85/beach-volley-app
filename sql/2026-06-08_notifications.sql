@@ -3,7 +3,8 @@ begin;
 create table if not exists public.notification_preferences (
   user_id uuid primary key references public.profiles(id) on delete cascade,
   in_app_enabled boolean not null default true,
-  push_enabled boolean not null default false,
+  push_enabled boolean not null default true,
+  push_preference_set_at timestamptz,
   friends_enabled boolean not null default true,
   events_enabled boolean not null default true,
   results_enabled boolean not null default true,
