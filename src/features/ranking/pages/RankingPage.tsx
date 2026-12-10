@@ -38,14 +38,14 @@ export function RankingPage() {
     return (
         <section className="space-y-6 md:space-y-8">
             <div className="overflow-hidden rounded-[2rem] bg-slate-950 shadow-sm">
-                <div className="sandset-dark-surface px-5 py-6 sm:px-6 md:px-8 md:py-8">
-                    <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-                        <div className="max-w-3xl">
+                <div className="sandset-dark-surface @container px-4 py-5 sm:px-6 md:px-8 md:py-8">
+                    <div className="grid gap-5 @5xl:grid-cols-[minmax(0,1fr)_21rem] @5xl:items-end @5xl:gap-8">
+                        <div className="min-w-0 max-w-3xl">
                             <p className="text-xs font-bold uppercase tracking-[0.28em] text-blue-300">
                                 {t("ranking.eyebrow")}
                             </p>
                             <div className="mt-3 flex items-start justify-between gap-3">
-                                <h1 className="text-3xl font-black text-white sm:text-4xl">
+                                <h1 className="min-w-0 text-2xl font-black leading-tight text-balance text-white @lg:text-3xl @3xl:text-4xl">
                                     {t("ranking.title")}
                                 </h1>
                                 <button
@@ -63,29 +63,29 @@ export function RankingPage() {
                             </p>
                         </div>
 
-                        <div className="grid grid-cols-3 gap-2 sm:gap-3">
-                            <div className="rounded-2xl bg-white/10 px-3 py-3 text-center text-white backdrop-blur">
+                        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,4.75rem),1fr))] gap-1.5 @lg:gap-3">
+                            <div className="min-w-0 rounded-2xl bg-white/10 px-1.5 py-3 text-center text-white">
                                 <Trophy className="mx-auto text-blue-300" size={18} />
-                                <p className="mt-2 text-[11px] font-bold uppercase tracking-wide text-slate-300">
+                                <p className="mt-2 break-words text-[11px] font-bold text-slate-200">
                                     {t("ranking.scope")}
                                 </p>
-                                <p className="mt-1 text-sm font-black">{scopeLabel}</p>
+                                <p className="mt-1 break-words text-sm font-black">{scopeLabel}</p>
                             </div>
 
-                            <div className="rounded-2xl bg-white/10 px-3 py-3 text-center text-white backdrop-blur">
+                            <div className="min-w-0 rounded-2xl bg-white/10 px-1.5 py-3 text-center text-white">
                                 <Swords className="mx-auto text-blue-300" size={18} />
-                                <p className="mt-2 text-[11px] font-bold uppercase tracking-wide text-slate-300">
+                                <p className="mt-2 break-words text-[11px] font-bold text-slate-200">
                                     {t("ranking.players")}
                                 </p>
                                 <p className="mt-1 text-sm font-black">{players.length}</p>
                             </div>
 
-                            <div className="rounded-2xl bg-white/10 px-3 py-3 text-center text-white backdrop-blur">
+                            <div className="min-w-0 rounded-2xl bg-white/10 px-1.5 py-3 text-center text-white">
                                 <ShieldCheck className="mx-auto text-blue-300" size={18} />
-                                <p className="mt-2 text-[11px] font-bold uppercase tracking-wide text-slate-300">
+                                <p className="mt-2 break-words text-[11px] font-bold text-slate-200">
                                     {t("ranking.rules")}
                                 </p>
-                                <p className="mt-1 text-sm font-black">0.00 - 10.00</p>
+                                <p className="mt-1 whitespace-nowrap text-xs font-black tabular-nums">0.00–10.00</p>
                             </div>
                         </div>
                     </div>
