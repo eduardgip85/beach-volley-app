@@ -8,16 +8,17 @@ import {
   LogOut,
   Map,
   Medal,
-  Menu,
+  Ellipsis,
+  PanelLeftClose,
+  PanelLeftOpen,
   Settings,
   Trophy,
   User,
   Users,
   UserPlus,
-  Waves,
   X,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useGoogleAnalyticsPageTracking } from "../shared/analytics/googleAnalytics";
@@ -36,7 +37,7 @@ interface NavItem {
 
 function getDesktopNavClasses(isActive: boolean) {
   return [
-    "group relative flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold transition-all duration-200",
+    "group relative flex min-h-11 items-center gap-3 rounded-xl px-3 py-1.5 text-sm font-semibold transition-colors group-data-[collapsed=true]/sidebar:justify-center group-data-[collapsed=true]/sidebar:px-0",
     isActive
       ? "bg-white text-slate-950 shadow-[0_8px_24px_rgba(2,6,23,0.2)] ring-1 ring-white/70"
       : "text-slate-300 hover:bg-white/10 hover:text-white",
@@ -66,11 +67,31 @@ export function AppLayout() {
   const location = useLocation();
   useGoogleAnalyticsPageTracking();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const mobileMenuRef = useRef<HTMLDialogElement>(null);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem("sandset:sidebar-collapsed") === "true";
+    } catch {
+      return false;
+    }
+  });
+  const sidebarToggleLabel = t(sidebarCollapsed ? "nav.expandSidebar" : "nav.collapseSidebar");
+  const SidebarToggleIcon = sidebarCollapsed ? PanelLeftOpen : PanelLeftClose;
   const isOnboardingRoute = location.pathname === "/onboarding/competitive-rating";
   const onboardingMode = new URLSearchParams(location.search).get("mode");
   const isRankingOnboardingMode = onboardingMode === "rating";
   const pendingFriendRequestCount = usePendingIncomingFriendRequests(profile?.id);
   const unreadNotificationCount = useUnreadNotifications(profile?.id);
+
+  function toggleSidebar() {
+    const collapsed = !sidebarCollapsed;
+    setSidebarCollapsed(collapsed);
+    try {
+      localStorage.setItem("sandset:sidebar-collapsed", String(collapsed));
+    } catch {
+      // The control remains usable without local storage.
+    }
+  }
 
   async function handleLogout() {
     try {
@@ -83,7 +104,12 @@ export function AppLayout() {
   }
 
   useEffect(() => {
+    const menu = mobileMenuRef.current;
+    if (!isMobileMenuOpen || !menu) return;
+
     const previousOverflow = document.body.style.overflow;
+    menu.showModal();
+    document.body.style.overflow = "hidden";
 
     const desktop = window.matchMedia("(min-width: 64rem)");
     const closeOnDesktop = () => {
@@ -91,13 +117,8 @@ export function AppLayout() {
     };
     desktop.addEventListener("change", closeOnDesktop);
 
-    if (isMobileMenuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = previousOverflow;
-    }
-
     return () => {
+      menu.close();
       desktop.removeEventListener("change", closeOnDesktop);
       document.body.style.overflow = previousOverflow;
     };
@@ -183,76 +204,84 @@ export function AppLayout() {
     ...(isAdmin ? adminNavItems : []),
   ];
 
-  const mobileNavItems = desktopNavItems;
   const bottomNavItems = [
     publicNavItems[0],
     publicNavItems[1],
     publicNavItems[3],
-    publicNavItems[2],
+    publicNavItems[4],
   ];
+  const mobileNavItems = desktopNavItems.filter(
+    (item) => !bottomNavItems.includes(item) && item.path !== "/notifications"
+  );
   const showFriendsNotification = pendingFriendRequestCount > 0;
 
   return (
     <div className="app-surface app-min-h-screen lg:flex">
       <header className="app-mobile-header fixed inset-x-0 top-0 z-[2100] overflow-hidden border-b border-slate-900/10 sandset-dark-surface shadow-lg shadow-slate-950/10 backdrop-blur-xl lg:hidden">
-        <div className="relative flex items-center justify-between px-3 pb-3 pt-3">
+        <div className="relative flex min-h-14 items-center justify-between gap-3 px-3 py-1.5">
           <Link to="/" className="flex min-w-0 items-center gap-3">
             <img
               src="/logo.png"
               alt={t("app.name")}
-              className="h-11 w-11 rounded-2xl object-cover shadow-lg shadow-slate-950/30"
+              className="h-9 w-9 shrink-0 rounded-xl object-cover"
             />
             <div className="min-w-0">
               <p className="text-[10px] font-black uppercase tracking-[0.28em] text-blue-300">
                 {t("app.name")}
               </p>
-              <h1 className="truncate text-base font-black text-white">
+              <p className="truncate text-sm font-bold text-white">
                 {t("app.tagline")}
-              </h1>
+              </p>
             </div>
           </Link>
-
-          {!isMobileMenuOpen ? (
-            <button
-              type="button"
-              onClick={() => setIsMobileMenuOpen(true)}
-              aria-label={t("nav.openMenu")}
-              aria-expanded={false}
-              className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white/10 text-white transition hover:bg-white/15"
+          {isAuthenticated && (
+            <NavLink
+              to="/notifications"
+              aria-label={unreadNotificationCount > 0
+                ? t("nav.unreadNotifications", { count: unreadNotificationCount })
+                : t("nav.notifications")}
+              className={({ isActive }) => `relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors ${isActive ? "bg-blue-100 text-blue-950" : "bg-white/10 text-white hover:bg-white/20"}`}
             >
-              <Menu size={22} />
-            </button>
-          ) : (
-            <div className="h-11 w-11" aria-hidden="true" />
+              <Bell size={20} aria-hidden="true" />
+              {unreadNotificationCount > 0 && (
+                <span aria-hidden="true" className="absolute right-0 top-0 min-w-4 rounded-full bg-rose-600 px-1 text-center text-[10px] font-bold leading-4 text-white">
+                  {unreadNotificationCount > 99 ? "99+" : unreadNotificationCount}
+                </span>
+              )}
+            </NavLink>
           )}
         </div>
       </header>
 
-      <aside className="fixed left-0 top-0 z-40 hidden h-dvh w-64 overflow-y-auto overflow-x-hidden sandset-dark-surface lg:flex lg:flex-col">
+      <aside
+        data-collapsed={sidebarCollapsed}
+        className={`sandset-dark-surface group/sidebar fixed left-0 top-0 z-40 hidden h-dvh overflow-y-auto overflow-x-hidden lg:flex lg:flex-col ${sidebarCollapsed ? "w-20" : "w-64"}`}
+      >
 
-        <div className="relative flex min-h-full flex-col p-4">
-          <div className="rounded-[1.5rem] border border-white/10 bg-white/5 p-4 backdrop-blur">
-            <Link to="/" className="flex items-center gap-4">
-              <img
-                src="/logo.png"
-                alt={t("app.name")}
-                className="h-12 w-12 rounded-2xl object-cover shadow-lg shadow-slate-950/30"
-              />
-              <div className="min-w-0">
-                <p className="text-xs font-bold uppercase tracking-[0.3em] text-blue-300">
-                  {t("app.name")}
-                </p>
-                <h1 className="mt-1 text-lg font-black text-white">
-                  {t("app.tagline")}
-                </h1>
-              </div>
+        <div className="relative flex min-h-full flex-col p-4 group-data-[collapsed=true]/sidebar:p-2">
+          <div className="flex items-center justify-between gap-2 border-b border-white/10 pb-3 group-data-[collapsed=true]/sidebar:flex-col">
+            <Link to="/" className="flex min-w-0 items-center gap-2.5" aria-label={t("app.name")}>
+              <img src="/logo.png" alt="" className="h-10 w-10 shrink-0 rounded-xl object-cover" />
+              <span className="truncate text-base font-black tracking-wide text-white group-data-[collapsed=true]/sidebar:hidden">
+                {t("app.name")}
+              </span>
             </Link>
+            <button
+              type="button"
+              onClick={toggleSidebar}
+              aria-controls="desktop-navigation"
+              aria-expanded={!sidebarCollapsed}
+              aria-label={sidebarToggleLabel}
+              title={sidebarToggleLabel}
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-blue-200 transition-colors hover:bg-white/10 hover:text-white"
+            >
+              <SidebarToggleIcon size={20} aria-hidden="true" />
+            </button>
           </div>
-
-          <div className="mt-4 rounded-[1.5rem] border border-white/10 bg-white/5 p-3 backdrop-blur">
+          <div className="mt-3 rounded-xl border border-white/10 bg-white/5 p-2.5 group-data-[collapsed=true]/sidebar:hidden">
             {profile ? (
               <div className="flex items-center gap-3">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600 text-lg font-black text-white shadow-lg shadow-blue-950/40">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-sm font-black text-white">
                   {profile.fullName.charAt(0).toUpperCase()}
                 </div>
 
@@ -275,7 +304,7 @@ export function AppLayout() {
             )}
           </div>
 
-          <nav className="mt-4 flex-1 space-y-1.5">
+          <nav id="desktop-navigation" className="mt-3 flex-1 space-y-1">
             {desktopNavItems.map((item) => {
               const Icon = item.icon;
               const shouldShowNotification =
@@ -287,21 +316,23 @@ export function AppLayout() {
                   key={item.path}
                   to={item.path}
                   end={item.end}
+                  aria-label={item.label}
+                  title={sidebarCollapsed ? item.label : undefined}
                   className={({ isActive }) => getDesktopNavClasses(isActive)}
                 >
                   <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 transition group-hover:bg-white/15">
                     <Icon size={18} />
                   </span>
-                  <span>{item.label}</span>
+                  <span className="group-data-[collapsed=true]/sidebar:hidden">{item.label}</span>
                   {shouldShowNotification ? (
                     item.path === "/notifications" ? (
-                      <span className="ml-auto min-w-6 rounded-full bg-rose-500 px-1.5 py-0.5 text-center text-[10px] font-black text-white">
+                      <span className="ml-auto min-w-6 rounded-full bg-rose-500 px-1.5 py-0.5 text-center text-[10px] font-black text-white group-data-[collapsed=true]/sidebar:absolute group-data-[collapsed=true]/sidebar:right-0.5 group-data-[collapsed=true]/sidebar:top-0.5">
                         {unreadNotificationCount > 99 ? "99+" : unreadNotificationCount}
                       </span>
                     ) : (
                       <span
                         aria-hidden="true"
-                        className="ml-auto h-2.5 w-2.5 rounded-full bg-rose-500"
+                        className="ml-auto h-2.5 w-2.5 rounded-full bg-rose-500 group-data-[collapsed=true]/sidebar:absolute group-data-[collapsed=true]/sidebar:right-2 group-data-[collapsed=true]/sidebar:top-2"
                       />
                     )
                   ) : null}
@@ -314,33 +345,39 @@ export function AppLayout() {
             {isAuthenticated ? (
               <button
                 onClick={handleLogout}
-                className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold text-slate-200 transition hover:bg-red-500 hover:text-white"
+                aria-label={t("nav.logout")}
+                title={sidebarCollapsed ? t("nav.logout") : undefined}
+                className="flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold text-slate-200 transition hover:bg-red-500 hover:text-white group-data-[collapsed=true]/sidebar:justify-center group-data-[collapsed=true]/sidebar:px-0"
               >
                 <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10">
                   <LogOut size={18} />
                 </span>
-                {t("nav.logout")}
+                <span className="group-data-[collapsed=true]/sidebar:hidden">{t("nav.logout")}</span>
               </button>
             ) : (
               <div className="space-y-2">
                 <NavLink
                   to="/login"
+                  aria-label={t("nav.login")}
+                  title={sidebarCollapsed ? t("nav.login") : undefined}
                   className={({ isActive }) => getDesktopNavClasses(isActive)}
                 >
                   <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10">
                     <LogIn size={18} />
                   </span>
-                  <span>{t("nav.login")}</span>
+                  <span className="group-data-[collapsed=true]/sidebar:hidden">{t("nav.login")}</span>
                 </NavLink>
 
                 <NavLink
                   to="/register"
+                  aria-label={t("nav.register")}
+                  title={sidebarCollapsed ? t("nav.register") : undefined}
                   className={({ isActive }) => getDesktopNavClasses(isActive)}
                 >
                   <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10">
                     <UserPlus size={18} />
                   </span>
-                  <span>{t("nav.register")}</span>
+                  <span className="group-data-[collapsed=true]/sidebar:hidden">{t("nav.register")}</span>
                 </NavLink>
               </div>
             )}
@@ -348,22 +385,20 @@ export function AppLayout() {
         </div>
       </aside>
 
-      {isMobileMenuOpen && (
-        <button
-          type="button"
-          aria-label={t("nav.closeMenu")}
-          onClick={() => setIsMobileMenuOpen(false)}
-          className="fixed inset-0 z-[2050] bg-slate-950/45 backdrop-blur-[2px] lg:hidden"
-        />
-      )}
-
-      <aside
-        className={[
-          "app-safe-top app-safe-bottom fixed inset-y-0 left-0 z-[2200] w-[min(20rem,84vw)] overflow-hidden sandset-dark-surface shadow-2xl motion-safe:transition-transform duration-300 lg:hidden",
-          isMobileMenuOpen ? "translate-x-0" : "invisible -translate-x-full",
-        ].join(" ")}
+      <dialog
+        ref={mobileMenuRef}
+        id="mobile-more-menu"
+        aria-label={t("nav.more")}
+        onCancel={(event) => {
+          event.preventDefault();
+          setIsMobileMenuOpen(false);
+        }}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) setIsMobileMenuOpen(false);
+        }}
+        className="app-safe-bottom sandset-dark-surface fixed inset-x-0 bottom-0 top-auto m-0 mx-auto max-h-[85dvh] w-full max-w-lg overflow-hidden rounded-t-3xl text-white shadow-2xl backdrop:bg-slate-950/55 lg:hidden"
       >
-        <div className="flex h-full flex-col overscroll-contain">
+        <div className="flex max-h-[calc(85dvh-var(--safe-area-bottom))] flex-col overscroll-contain">
           <div className="relative border-b border-white/10 px-4 py-4">
             <div className="flex items-start justify-between gap-3">
               {profile ? (
@@ -403,12 +438,9 @@ export function AppLayout() {
             </div>
           </div>
 
-          <nav className="relative flex-1 space-y-2 overflow-y-auto px-4 py-5 [scrollbar-gutter:stable]">
+          <nav className="relative min-h-0 flex-1 space-y-2 overflow-y-auto overscroll-contain px-4 py-3 [scrollbar-gutter:stable]">
             {mobileNavItems.map((item) => {
               const Icon = item.icon;
-              const shouldShowNotification =
-                (item.path === "/friends" && showFriendsNotification) ||
-                (item.path === "/notifications" && unreadNotificationCount > 0);
 
               return (
                 <NavLink
@@ -421,17 +453,11 @@ export function AppLayout() {
                 >
                   <Icon size={18} />
                   <span>{item.label}</span>
-                  {shouldShowNotification ? (
-                    item.path === "/notifications" ? (
-                      <span className="ml-auto min-w-6 rounded-full bg-rose-500 px-1.5 py-0.5 text-center text-[10px] font-black text-white">
-                        {unreadNotificationCount > 99 ? "99+" : unreadNotificationCount}
-                      </span>
-                    ) : (
-                      <span
-                        aria-hidden="true"
-                        className="ml-auto h-2.5 w-2.5 rounded-full bg-rose-500"
-                      />
-                    )
+                  {item.path === "/friends" && showFriendsNotification ? (
+                    <span
+                      aria-hidden="true"
+                      className="ml-auto h-2.5 w-2.5 rounded-full bg-rose-500"
+                    />
                   ) : null}
                 </NavLink>
               );
@@ -470,9 +496,9 @@ export function AppLayout() {
             )}
           </div>
         </div>
-      </aside>
+      </dialog>
 
-      <main className="app-min-h-screen min-w-0 flex-1 lg:ml-64">
+      <main className={`app-min-h-screen min-w-0 flex-1 ${sidebarCollapsed ? "lg:ml-20" : "lg:ml-64"}`}>
         <div className="app-content-shell mx-auto w-full max-w-[1600px]">
           {!loading && isAuthenticated && profile?.country && profile.preferredMatchMode && !isOnboardingRoute && (
             <WelcomeTour key={profile.id} profileId={profile.id} />
@@ -482,7 +508,7 @@ export function AppLayout() {
       </main>
 
       <nav
-        aria-label={t("nav.openMenu")}
+        aria-label={t("nav.mainNavigation")}
         className="app-bottom-nav fixed inset-x-0 bottom-0 z-[2000] border-t border-slate-200/80 bg-white/92 shadow-[0_-12px_36px_rgba(15,23,42,0.1)] backdrop-blur-xl lg:hidden"
       >
         <div className="mx-auto flex max-w-lg items-stretch gap-1">
@@ -503,12 +529,14 @@ export function AppLayout() {
           <button
             type="button"
             onClick={() => setIsMobileMenuOpen(true)}
-            className={getBottomNavClasses(isMobileMenuOpen)}
+            className={getBottomNavClasses(isMobileMenuOpen || mobileNavItems.some((item) => location.pathname === item.path || location.pathname.startsWith(item.path + "/")))}
             aria-label={t("nav.openMenu")}
             aria-expanded={isMobileMenuOpen}
+            aria-controls="mobile-more-menu"
+            aria-haspopup="dialog"
           >
-            <Waves size={20} strokeWidth={2.2} />
-            <span>Menu</span>
+            <Ellipsis size={20} strokeWidth={2.2} />
+            <span>{t("nav.more")}</span>
           </button>
         </div>
       </nav>

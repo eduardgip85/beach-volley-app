@@ -103,10 +103,10 @@ export function PremiumHistorySection({
 
                         <CompetitiveStatsOverview insights={insights} />
 
-                        <div className="grid gap-4 xl:grid-cols-[1.2fr_1fr] xl:gap-6">
-                            <div className="rounded-[1.75rem] border border-slate-100 bg-slate-50 p-4 sm:rounded-3xl sm:p-5">
+                        <div className="grid gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] xl:gap-6">
+                            <div className="min-w-0 rounded-[1.75rem] border border-slate-100 bg-slate-50 p-3 sm:rounded-3xl sm:p-5">
                                 <div className="mb-4 flex items-center gap-3">
-                                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-100 text-blue-700">
+                                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
                                         <LineChart size={20} />
                                     </span>
                                     <div>

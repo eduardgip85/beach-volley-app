@@ -1,4 +1,4 @@
-import { CalendarDays, MapPin } from "lucide-react";
+import { CalendarDays, ChevronRight, MapPin } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import type { Event } from "../../events/types/event.types";
@@ -19,18 +19,18 @@ export function UpcomingEventItem({ event }: { event: Event }) {
     return (
         <Link
         to={`/events/${event.id}`}
-        className="block rounded-3xl shadow-sm transition hover:-translate-y-1 hover:shadow-md "
+        className="@container group block min-w-0 rounded-3xl transition-shadow hover:shadow-md"
         >
             <article
-                className={`rounded-3xl p-3 shadow-sm transition md:p-4 ${getEventModeSurfaceClasses(
+                className={`grid min-w-0 gap-3 rounded-3xl p-3 shadow-sm @xs:grid-cols-[5.5rem_minmax(0,1fr)] @sm:grid-cols-[7rem_minmax(0,1fr)] @sm:p-4 ${getEventModeSurfaceClasses(
                     event
                 )}`}
             >
-                <div className="grid gap-4 md:grid-cols-[140px_1fr_auto] md:items-center">
                     <img
                     src={image}
-                    alt={event.title}
-                    className="h-36 w-full rounded-2xl object-cover md:h-28 md:w-36"
+                    alt=""
+                    loading="lazy"
+                    className="h-28 min-w-0 w-full rounded-2xl object-cover @xs:h-full @xs:min-h-24"
                     />
 
                     <div className="min-w-0">
@@ -54,30 +54,28 @@ export function UpcomingEventItem({ event }: { event: Event }) {
                             )}
                         </div>
 
-                        <h3 className="mt-1 text-lg font-bold text-slate-950 md:text-xl">
+                        <h3 className="mt-1 break-words text-base font-bold text-slate-950 @sm:text-lg">
                             {event.title}
                         </h3>
 
-                        <div className="mt-3 flex flex-col gap-2 text-sm text-slate-500 md:flex-row md:gap-8">
-                            <span className="inline-flex items-center gap-2">
-                            <CalendarDays size={16} />
-                            {new Date(event.startDate).toLocaleString(i18n.language)}
+                        <div className="mt-2 grid gap-1.5 text-sm text-slate-600">
+                            <span className="flex min-w-0 items-start gap-2">
+                                <CalendarDays size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
+                                <time dateTime={event.startDate}>
+                                    {new Date(event.startDate).toLocaleString(i18n.language, { dateStyle: "medium", timeStyle: "short" })}
+                                </time>
                             </span>
 
-                            <span className="inline-flex items-center gap-2">
-                            <MapPin size={16} />
-                            {event.locationName}
+                            <span className="flex min-w-0 items-start gap-2">
+                                <MapPin size={15} className="mt-0.5 shrink-0" aria-hidden="true" />
+                                <span className="min-w-0 break-words">{event.locationName}</span>
                             </span>
                         </div>
+                        <span className="mt-2 inline-flex items-center gap-1 text-sm font-bold text-blue-800 group-hover:underline">
+                            {t("common.viewDetails")}
+                            <ChevronRight size={16} aria-hidden="true" />
+                        </span>
                     </div>
-
-                    <div 
-                    className="rounded-2xl bg-slate-50 px-4 py-3 text-center text-sm font-bold text-slate-950 hover:bg-blue-600 hover:text-white md:px-6"
-                    >
-                        {t("common.viewDetails")}
-                    </div>
-                    
-                </div>
             </article>
         </Link>
     );

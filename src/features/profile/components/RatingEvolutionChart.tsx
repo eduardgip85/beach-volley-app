@@ -1,18 +1,7 @@
-import { useMemo } from "react";
+import { useId } from "react";
 import { useTranslation } from "react-i18next";
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import {
-    Area,
-    AreaChart,
-    CartesianGrid,
-    ReferenceDot,
-    ReferenceLine,
-    ResponsiveContainer,
-    Tooltip,
-    XAxis,
-    YAxis,
-} from "recharts";
-import {
-    DEFAULT_COMPETITIVE_RATING,
     MAX_COMPETITIVE_RATING,
     MIN_COMPETITIVE_RATING,
     formatCompetitiveRating,
@@ -24,208 +13,128 @@ interface RatingEvolutionChartProps {
     loading?: boolean;
 }
 
-function formatDeltaLabel(value: number) {
-    return value > 0 ? `+${value}` : `${value}`;
-}
-
-function formatAxisRatingLabel(value: number) {
-    if (!Number.isFinite(value)) {
-        return "";
-    }
-
-    const normalizedValue = Number(value.toFixed(2));
-
-    if (Number.isInteger(normalizedValue)) {
-        return `${normalizedValue}`;
-    }
-
-    return normalizedValue.toFixed(2).replace(/\.?0+$/, "");
-}
-
-export function RatingEvolutionChart({
-    points,
-    loading = false,
-}: RatingEvolutionChartProps) {
+export function RatingEvolutionChart({ points, loading = false }: RatingEvolutionChartProps) {
     const { t, i18n } = useTranslation();
-    const chartData = useMemo(
-        () =>
-            points.map((point) => ({
-                ...point,
-                deltaLabel: formatDeltaLabel(point.ratingDelta),
-            })),
-        [points]
-    );
+    const gradientId = useId();
+    const latest = points.at(-1);
+    const dateFormat = new Intl.DateTimeFormat(i18n.language, { dateStyle: "medium" });
+    const tickFormat = new Intl.DateTimeFormat(i18n.language, { day: "numeric", month: "short" });
 
-    const latestPoint = chartData[chartData.length - 1] ?? null;
-    const ratings = chartData.map((point) => point.rating);
-    const minRating = ratings.length > 0 ? Math.min(...ratings) : DEFAULT_COMPETITIVE_RATING;
-    const maxRating = ratings.length > 0 ? Math.max(...ratings) : DEFAULT_COMPETITIVE_RATING;
-    const ratingSpan = maxRating - minRating;
-    const rangePadding = Math.max(0.18, Number(((ratingSpan || 0.3) * 0.45).toFixed(2)));
-    const yDomain: [number, number] = [
-        Math.max(MIN_COMPETITIVE_RATING, Number((minRating - rangePadding).toFixed(2))),
-        Math.min(MAX_COMPETITIVE_RATING, Number((maxRating + rangePadding).toFixed(2))),
-    ];
+    function renderChange(point: CompetitiveChartPoint) {
+        const { ratingDelta } = point;
+        const delta = new Intl.NumberFormat(i18n.language, {
+            signDisplay: "exceptZero",
+            maximumFractionDigits: 2,
+        }).format(ratingDelta);
+        const color = ratingDelta === 0
+            ? "bg-slate-100 text-slate-700"
+            : ratingDelta > 0 ? "bg-emerald-50 text-emerald-800" : "bg-rose-50 text-rose-800";
+        return (
+            <span className={`inline-flex rounded-lg px-2.5 py-1 text-xs font-bold ${color}`}>
+                {t("profile.afterMatch", { delta })}
+            </span>
+        );
+    }
 
     if (loading) {
-        return (
-            <div className="rounded-[2rem] bg-white/70 p-6 text-sm text-slate-500 ring-1 ring-white/80">
-                {t("profile.ratingEvolutionLoading")}
-            </div>
-        );
+        return <p role="status" className="rounded-2xl bg-white p-4 text-sm text-slate-600">{t("profile.ratingEvolutionLoading")}</p>;
     }
 
-    if (points.length === 0) {
+    if (!latest) {
         return (
-            <div className="rounded-[2rem] bg-white/70 p-6 text-center ring-1 ring-white/80">
+            <div className="rounded-2xl bg-white p-4">
                 <p className="font-bold text-slate-900">{t("profile.noCompetitiveRatingHistory")}</p>
-                <p className="mt-2 text-sm text-slate-500">
-                    {t("profile.noCompetitiveRatingHistoryBody")}
-                </p>
+                <p className="mt-1 text-sm text-slate-600">{t("profile.noCompetitiveRatingHistoryBody")}</p>
             </div>
         );
     }
 
-    const minWidth = chartData.length > 6 ? chartData.length * 58 : undefined;
+    const ratings = points.map((point) => point.rating);
+    const min = Math.min(...ratings);
+    const max = Math.max(...ratings);
+    const padding = Math.max(0.15, (max - min) * 0.18);
+    const domain: [number, number] = [
+        Math.max(MIN_COMPETITIVE_RATING, min - padding),
+        Math.min(MAX_COMPETITIVE_RATING, max + padding),
+    ];
 
     return (
-        <div className="overflow-x-auto">
-            <div
-                className="h-[220px] w-full rounded-[2rem] bg-gradient-to-b from-white to-blue-50/70 p-3 ring-1 ring-white/90 sm:h-[260px] sm:p-4 md:h-[300px] md:p-5"
-                style={{ minWidth }}
-            >
-                <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart
-                        data={chartData}
-                        margin={{ top: 18, right: 22, left: 6, bottom: 4 }}
-                    >
-                        <defs>
-                            <linearGradient id="ratingAreaFill" x1="0" y1="0" x2="0" y2="1">
-                                <stop offset="0%" stopColor="#4f7cff" stopOpacity={0.45} />
-                                <stop offset="100%" stopColor="#4f7cff" stopOpacity={0.06} />
-                            </linearGradient>
-                        </defs>
-
-                        <CartesianGrid
-                            stroke="#dbeafe"
-                            vertical={false}
-                            strokeDasharray="4 8"
-                        />
-
-                        <XAxis
-                            dataKey="label"
-                            tick={{ fill: "#64748b", fontSize: 11, fontWeight: 700 }}
-                            axisLine={false}
-                            tickLine={false}
-                            minTickGap={20}
-                        />
-
-                        <YAxis
-                            tick={{ fill: "#94a3b8", fontSize: 11, fontWeight: 700 }}
-                            axisLine={false}
-                            tickLine={false}
-                            tickFormatter={formatAxisRatingLabel}
-                            width={50}
-                            domain={yDomain}
-                        />
-
-                        <Tooltip
-                            cursor={{ stroke: "#93c5fd", strokeDasharray: "4 4" }}
-                            content={({ active, payload }) => {
-                                if (!active || !payload || payload.length === 0) {
-                                    return null;
-                                }
-
-                                const point = payload[0].payload as CompetitiveChartPoint & {
-                                    deltaLabel: string;
-                                };
-
-                                return (
-                                    <div className="rounded-3xl border border-blue-100 bg-white px-4 py-3 shadow-xl">
-                                        <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-400">
-                                            {new Date(point.date).toLocaleDateString(i18n.language)}
-                                        </p>
-                                        <p className="mt-2 text-xl font-black text-slate-950">
-                                            {t("profile.ratingTooltip", {
-                                                rating: formatCompetitiveRating(point.rating),
-                                            })}
-                                        </p>
-                                        <p
-                                            className={`mt-1 text-sm font-bold ${
-                                                point.ratingDelta >= 0
-                                                    ? "text-emerald-600"
-                                                    : "text-red-600"
-                                            }`}
-                                        >
-                                            {t("profile.afterMatch", {
-                                                delta: point.deltaLabel,
-                                            })}
-                                        </p>
-                                    </div>
-                                );
-                            }}
-                        />
-
-                        <ReferenceLine
-                            x={latestPoint?.label}
-                            stroke="#93c5fd"
-                            strokeDasharray="4 6"
-                        />
-
-                        <Area
-                            type={chartData.length === 1 ? "linear" : "monotone"}
-                            dataKey="rating"
-                            stroke="#5b7cff"
-                            strokeWidth={3}
-                            fill="url(#ratingAreaFill)"
-                            dot={{
-                                r: 5,
-                                strokeWidth: 0,
-                                fill: "#6b8cff",
-                            }}
-                            activeDot={{
-                                r: 7,
-                                strokeWidth: 0,
-                                fill: "#3b82f6",
-                            }}
-                        />
-
-                        {latestPoint ? (
-                            <ReferenceDot
-                                x={latestPoint.label}
-                                y={latestPoint.rating}
-                                r={0}
-                                ifOverflow="extendDomain"
-                                label={{
-                                    value: `${formatCompetitiveRating(latestPoint.rating)}`,
-                                    position: "top",
-                                    fill: "#0f172a",
-                                    fontSize: 16,
-                                    fontWeight: 900,
-                                }}
-                                shape={({ cx, cy }) => {
-                                    const x = Number(cx ?? 0);
-                                    const y = Number(cy ?? 0);
-
+        <div className="min-w-0 overflow-hidden rounded-2xl border border-blue-100 bg-white">
+            <div className="flex flex-wrap items-end justify-between gap-3 p-4 sm:px-5">
+                <div>
+                    <p className="text-xs font-semibold text-slate-600">{t("profile.latestRecordedRating")}</p>
+                    <p className="mt-1 text-3xl font-black tabular-nums text-blue-950">{formatCompetitiveRating(latest.rating)}</p>
+                </div>
+                <div className="space-y-1">
+                    {renderChange(latest)}
+                    <p className="text-xs text-slate-600">
+                        <time dateTime={latest.date}>{dateFormat.format(new Date(latest.date))}</time>
+                    </p>
+                </div>
+            </div>
+            {points.length === 1 ? (
+                <p className="border-t border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-900">
+                    {t("profile.ratingEvolutionSinglePoint")}
+                </p>
+            ) : (
+                <div className="h-44 min-w-0 border-t border-blue-50 px-2 pt-2 sm:h-56">
+                    <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                        <AreaChart data={points} margin={{ top: 10, right: 12, left: 0, bottom: 1 }}>
+                            <defs>
+                                <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stopColor="var(--color-blue-400)" stopOpacity={0.28} />
+                                    <stop offset="100%" stopColor="var(--color-blue-400)" stopOpacity={0.03} />
+                                </linearGradient>
+                            </defs>
+                            <CartesianGrid stroke="var(--color-blue-100)" vertical={false} />
+                            <XAxis
+                                dataKey="date"
+                                tickFormatter={(value) => tickFormat.format(new Date(value))}
+                                tick={{ fill: "#475569", fontSize: 10 }}
+                                axisLine={false}
+                                tickLine={false}
+                                interval="preserveStartEnd"
+                                minTickGap={22}
+                            />
+                            <YAxis
+                                tick={{ fill: "#475569", fontSize: 10 }}
+                                axisLine={false}
+                                tickLine={false}
+                                tickFormatter={(value: number) => value.toFixed(2)}
+                                width={38}
+                                tickCount={4}
+                                domain={domain}
+                            />
+                            <Tooltip
+                                cursor={{ stroke: "var(--color-blue-300)", strokeDasharray: "4 4" }}
+                                content={({ active, payload }) => {
+                                    const point = payload?.[0]?.payload as CompetitiveChartPoint | undefined;
+                                    if (!active || !point) return null;
                                     return (
-                                        <g>
-                                            <circle
-                                                cx={x}
-                                                cy={y}
-                                                r={23}
-                                                fill="#d9ff3f"
-                                                fillOpacity={0.26}
-                                            />
-                                            <circle cx={x} cy={y} r={15} fill="#d9ff3f" />
-                                            <circle cx={x} cy={y} r={5} fill="#1d4ed8" />
-                                        </g>
+                                        <div className="rounded-xl border border-blue-100 bg-white p-3 shadow-lg">
+                                            <p className="text-xs text-slate-600">{dateFormat.format(new Date(point.date))}</p>
+                                            <p className="my-1 text-base font-black text-blue-950">
+                                                {t("profile.ratingTooltip", { rating: formatCompetitiveRating(point.rating) })}
+                                            </p>
+                                            {renderChange(point)}
+                                        </div>
                                     );
                                 }}
                             />
-                        ) : null}
-                    </AreaChart>
-                </ResponsiveContainer>
-            </div>
+                            <Area
+                                type="linear"
+                                dataKey="rating"
+                                stroke="var(--color-blue-600)"
+                                strokeWidth={2.5}
+                                fill={`url(#${gradientId})`}
+                                dot={points.length <= 8 ? { r: 3, fill: "var(--color-blue-600)", strokeWidth: 0 } : false}
+                                activeDot={{ r: 5, fill: "var(--color-blue-600)", stroke: "#fff", strokeWidth: 2 }}
+                                isAnimationActive={false}
+                            />
+                        </AreaChart>
+                    </ResponsiveContainer>
+                </div>
+            )}
         </div>
     );
 }

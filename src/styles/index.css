@@ -92,7 +92,7 @@ textarea {
 }
 
 .app-content-shell {
-  padding-top: calc(5rem + var(--safe-area-top));
+  padding-top: calc(4.25rem + var(--safe-area-top));
   padding-bottom: calc(9rem + var(--safe-area-bottom));
   padding-inline: clamp(0.75rem, 2.5vw, 2.5rem);
   padding-left: max(clamp(0.75rem, 2.5vw, 2.5rem), var(--safe-area-left));

@@ -417,7 +417,7 @@ export function HomePage() {
   const profileLink = isAuthenticated ? "/profile" : "/register";
 
   return (
-    <section className="relative mx-auto flex w-full max-w-[1540px] flex-col gap-5 overflow-hidden px-3 pb-8 sm:px-5 lg:px-8 2xl:px-10">
+    <section className="@container relative mx-auto flex w-full max-w-[1540px] flex-col gap-5 overflow-hidden px-3 pb-8 sm:px-5 lg:px-8 2xl:px-10">
       <section className="relative overflow-hidden rounded-[2rem] bg-sand p-4 shadow-sm ring-1 ring-black/5 sm:p-6 lg:min-h-[620px] lg:p-8">
         <div className="relative grid gap-5 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-stretch">
           <div className="flex flex-col justify-between rounded-[1.75rem] bg-white p-5 ring-1 ring-blue-950/5 sm:p-7">
@@ -661,8 +661,8 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="grid gap-5 lg:grid-cols-[1fr_1fr]">
-        <div className="rounded-[2rem] bg-[linear-gradient(180deg,#eff6ff_0%,#f8fafc_100%)] p-6 shadow-sm ring-1 ring-blue-100 sm:p-8">
+      <section className="grid items-start gap-5 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="min-w-0 rounded-[2rem] bg-[linear-gradient(180deg,#eff6ff_0%,#f8fafc_100%)] p-4 shadow-sm ring-1 ring-blue-100 sm:p-6">
           <p className="text-xs font-black uppercase tracking-[0.24em] text-blue-600">
             Flow
           </p>
@@ -692,9 +692,9 @@ export function HomePage() {
           </div>
         </div>
 
-        <div className="rounded-[2rem] bg-[linear-gradient(180deg,#ecfdf5_0%,#f8fafc_100%)] p-6 shadow-sm ring-1 ring-emerald-100 sm:p-8">
-          <div className="flex items-start justify-between gap-4">
-            <div>
+        <div className="min-w-0 rounded-[2rem] bg-[linear-gradient(180deg,#ecfdf5_0%,#f8fafc_100%)] p-4 shadow-sm ring-1 ring-emerald-100 sm:p-6">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0 flex-[1_1_14rem]">
               <p className="text-xs font-black uppercase tracking-[0.24em] text-emerald-600">
                 Live
               </p>
@@ -707,7 +707,7 @@ export function HomePage() {
             </div>
             <Link
               to="/events"
-              className="hidden rounded-2xl bg-emerald-50 px-4 py-3 text-sm font-black text-emerald-700 transition hover:bg-emerald-100 sm:inline-flex"
+              className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-2xl bg-emerald-100 px-3 text-sm font-bold text-emerald-800 transition hover:bg-emerald-200"
             >
               {copy.viewAllEvents}
             </Link>
