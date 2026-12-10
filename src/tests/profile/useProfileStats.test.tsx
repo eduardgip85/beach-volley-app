@@ -108,7 +108,7 @@ describe("useProfileStats", () => {
             ],
         });
 
-        const { result } = renderHook(() => useProfileStats("user-1"));
+        const { result } = renderHook(() => useProfileStats("ordering-user"));
 
         await waitFor(() => {
             expect(result.current.loading).toBe(false);
@@ -126,7 +126,7 @@ describe("useProfileStats", () => {
 
         mockGetProfileDashboardStats.mockRejectedValue(new Error("boom"));
 
-        const { result } = renderHook(() => useProfileStats("user-1"));
+        const { result } = renderHook(() => useProfileStats("error-user"));
 
         await waitFor(() => {
             expect(result.current.loading).toBe(false);

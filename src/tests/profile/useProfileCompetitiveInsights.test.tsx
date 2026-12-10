@@ -60,7 +60,8 @@ describe("useProfileCompetitiveInsights", () => {
 
         expect(mockGetProfileCompetitiveInsights).toHaveBeenCalledWith(
             "user-1",
-            "last_10_matches"
+            "last_10_matches",
+            undefined
         );
         expect(result.current.insights.currentRating).toBe(5.44);
         expect(result.current.insights.matchHistory).toHaveLength(1);

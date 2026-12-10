@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
     acceptEventInvitation,
     getEventInvitations,
@@ -107,6 +107,7 @@ const invitationRow = {
 
 describe("eventInvitations.service", () => {
     beforeEach(() => {
+        vi.setSystemTime(new Date("2026-05-16T12:00:00Z"));
         vi.clearAllMocks();
 
         mocks.mockGetCurrentProfile.mockResolvedValue({
@@ -147,6 +148,8 @@ describe("eventInvitations.service", () => {
             select: mocks.mockInvitationsInsertSelect,
         });
     });
+
+    afterEach(() => vi.useRealTimers());
 
     it("returns event invitations for a private event", async () => {
         mocks.mockInvitationsOrder.mockResolvedValue({

@@ -33,6 +33,8 @@ describe("geocoding.service", () => {
         displayName: "Barcelona",
         latitude: 41.3784,
         longitude: 2.1925,
+        countryName: null,
+        countryCode: null,
         });
 
         expect(fetch).toHaveBeenCalledWith(
@@ -92,6 +94,8 @@ describe("geocoding.service", () => {
             displayName: "Barcelona",
             latitude: 41.401,
             longitude: 2.201,
+            countryName: null,
+            countryCode: null,
         });
 
         expect(fetch).toHaveBeenCalledWith(

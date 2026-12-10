@@ -1,5 +1,5 @@
 import { renderHook, waitFor } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useMyEventJoinRequests } from "../../features/event-join-requests/hooks/useMyEventJoinRequests";
 
 const { mockGetMyEventJoinRequests } = vi.hoisted(() => ({
@@ -12,8 +12,11 @@ vi.mock("../../features/event-join-requests/services/eventJoinRequests.service",
 
 describe("useMyEventJoinRequests", () => {
     beforeEach(() => {
+        vi.setSystemTime(new Date("2026-05-16T12:00:00Z"));
         vi.clearAllMocks();
     });
+
+    afterEach(() => vi.useRealTimers());
 
     it("loads only pending private event requests for active upcoming events", async () => {
         mockGetMyEventJoinRequests.mockResolvedValue([

@@ -12,6 +12,7 @@ import {
 import { Suspense, lazy, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { createDemoMapEvents } from "../../map/demoMapEvents";
 import { buildSeoTitle, getAbsoluteUrl } from "../../../shared/seo/seo";
 import { usePageSeo } from "../../../shared/seo/usePageSeo";
 import { useAuth } from "../../auth/context/AuthContext";
@@ -228,6 +229,34 @@ function getSchemaEventStatus(event: Event) {
 }
 
 export function EventDetailPage() {
+  const { eventId } = useParams();
+  const { t, i18n } = useTranslation();
+  const isSpanish = i18n.language.startsWith("es");
+  const demo = import.meta.env.DEV
+    ? createDemoMapEvents(isSpanish).find((event) => event.id === eventId)
+    : undefined;
+
+  if (!demo) return <LiveEventDetailPage />;
+
+  return (
+    <article className="mx-auto max-w-2xl space-y-4 rounded-3xl bg-white p-5 shadow-sm sm:p-8">
+      <h1 className="text-2xl font-black text-slate-950">{demo.title}</h1>
+      <p className="text-slate-700">
+        {isSpanish ? "Evento de demostración. Las inscripciones no están disponibles." : "Demo event. Registration is unavailable."}
+      </p>
+      <div className="rounded-2xl bg-slate-50 p-4 text-slate-800">
+        <p>{demo.locationName}</p>
+        <p>{new Date(demo.startDate).toLocaleString(i18n.language, { dateStyle: "long", timeStyle: "short" })}</p>
+        <p>{t("eventDetail.joinedProgress", { joined: demo.participantCount, total: demo.maxParticipants })}</p>
+      </div>
+      <Link to="/map" className="inline-flex min-h-11 items-center rounded-xl bg-blue-700 px-4 font-bold text-white">
+        {t("nav.map")}
+      </Link>
+    </article>
+  );
+}
+
+function LiveEventDetailPage() {
   const { eventId } = useParams();
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
@@ -700,16 +729,14 @@ export function EventDetailPage() {
       ? `https://www.google.com/maps/search/?api=1&query=${event.latitude},${event.longitude}`
       : null;
   const eventHighlights = getEventHighlights(event, t);
-  const shouldShowParticipantsCard =
-    canViewParticipants &&
-    (participantsLoading ||
-      (event.type === "tournament"
-        ? tournamentTeams.length > 0
-        : participants.length > 0));
+  const showTournamentTeams = event.type === "tournament" && !canManageTournament;
+  const participantCount = showTournamentTeams ? tournamentTeams.length : participants.length;
+  const startsAtLabel = formatEventDate(event.startDate, i18n.language, t("eventDetail.datePending"));
+  const locationLabel = event.locationName || t("eventDetail.locationPending");
 
   function scrollToSummary() {
     summaryAnchor?.scrollIntoView({
-      behavior: "smooth",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
       block: "start",
     });
   }
@@ -718,14 +745,14 @@ export function EventDetailPage() {
     <section className="space-y-6">
       <div className="overflow-hidden rounded-[2rem] bg-slate-950 shadow-sm">
         <div
-          className="relative min-h-[290px] bg-cover bg-center px-6 py-6 sm:px-8 sm:py-8"
+          className="relative grid min-h-56 content-end bg-cover bg-center px-5 py-5 sm:min-h-[290px] sm:px-8 sm:py-8"
           style={{
-            backgroundImage: `linear-gradient(180deg, rgba(2,6,23,0.22) 0%, rgba(2,6,23,0.8) 78%), url('${getEventFallbackImage(
+            backgroundImage: `linear-gradient(180deg, rgba(9,39,51,0.22), rgba(9,39,51,0.92) 85%), url('${getEventFallbackImage(
               event
             )}')`,
           }}
         >
-          <div className="relative z-10 flex h-full flex-col justify-between gap-8">
+          <div className="relative z-10 flex min-w-0 flex-col gap-3">
             <div className="flex flex-wrap gap-2">
               <span
                 className={`rounded-full px-3 py-1 text-xs font-bold uppercase ${getEventBadgeClasses(
@@ -761,12 +788,19 @@ export function EventDetailPage() {
             </div>
 
             <div className="max-w-3xl">
-              <h1 className="text-3xl font-black text-white sm:text-4xl">
+              <h1 className="break-words text-3xl font-black tracking-tight text-white sm:text-4xl">
                 {event.title}
               </h1>
-              <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-200 sm:text-base">
-                {event.description || t("eventDetail.noDescription")}
-              </p>
+              <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-white">
+                <li className="flex items-start gap-2">
+                  <CalendarDays size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-court" />
+                  <time dateTime={event.startDate}>{startsAtLabel}</time>
+                </li>
+                <li className="flex min-w-0 items-start gap-2">
+                  <MapPin size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-court" />
+                  <span className="break-words">{locationLabel}</span>
+                </li>
+              </ul>
             </div>
           </div>
         </div>
@@ -826,8 +860,8 @@ export function EventDetailPage() {
       </div>
 
       <section className="grid gap-6 xl:grid-cols-[minmax(0,1.35fr)_360px]">
-        <div className="space-y-6">
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.9fr)]">
+        <div className="@container min-w-0 space-y-6">
+          <div className="grid gap-6 @3xl:grid-cols-2">
             <div className="rounded-3xl bg-white p-6 shadow-sm">
               <div className="flex items-center gap-2 text-slate-900">
                 <Info size={18} className="text-blue-600" />
@@ -935,7 +969,7 @@ export function EventDetailPage() {
               </div>
             ) : null}
 
-            {shouldShowParticipantsCard ? (
+            {canViewParticipants ? (
               <div className="rounded-3xl bg-white p-6 shadow-sm">
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -971,6 +1005,10 @@ export function EventDetailPage() {
                       />
                     ))}
                   </div>
+                  ) : participantCount === 0 ? (
+                    <p className="mt-5 rounded-2xl bg-slate-50 p-4 text-sm text-slate-600">
+                      {t(showTournamentTeams ? "eventDetail.noConfirmedTeams" : "eventDetail.noRegisteredParticipants")}
+                    </p>
                   ) : (
                     <>
                       <div className="mt-5 space-y-3">
@@ -1156,16 +1194,16 @@ export function EventDetailPage() {
             </div>
           </div>
 
-          <div ref={setSummaryAnchor} />
+          <div ref={setSummaryAnchor} className="scroll-mt-[calc(5rem+var(--safe-area-top))]" />
           <div className="rounded-3xl bg-white p-6 shadow-sm">
-            <p className="text-xs font-bold uppercase tracking-[0.24em] text-slate-400">
+            <h2 className="text-lg font-black text-slate-950">
               {t("eventDetail.snapshot")}
-            </p>
+            </h2>
 
             <div className="mt-4 space-y-3">
               <SidebarInfoRow
                 label={t("eventDetail.starts")}
-                value={formatEventDate(event.startDate, i18n.language, t("eventDetail.datePending"))}
+                value={startsAtLabel}
                 icon={<CalendarDays size={16} className="text-blue-600" />}
               />
               <SidebarInfoRow
@@ -1180,7 +1218,7 @@ export function EventDetailPage() {
               />
               <SidebarInfoRow
                 label={t("eventDetail.labels.location")}
-                value={event.locationName || t("eventDetail.locationPending")}
+                value={locationLabel}
                 icon={<MapPin size={16} className="text-blue-600" />}
               />
             </div>
@@ -1264,7 +1302,7 @@ export function EventDetailPage() {
                   <button
                     type="button"
                     onClick={handleShareLink}
-                    className="inline-flex items-center justify-center gap-2 rounded-2xl bg-blue-600 px-5 py-3 font-bold text-white"
+                    className="inline-flex items-center justify-center gap-2 rounded-2xl border border-blue-200 bg-white px-5 py-3 font-bold text-blue-800 hover:bg-blue-50"
                   >
                     <Share2 size={16} />
                     {t("eventDetail.share")}
@@ -1405,10 +1443,10 @@ function SidebarInfoRow({
     <div className="flex items-start gap-3 rounded-2xl bg-slate-50 px-4 py-3">
       <div className="mt-0.5">{icon}</div>
       <div className="min-w-0">
-        <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">
+        <p className="text-xs font-semibold text-slate-600">
           {label}
         </p>
-        <p className="mt-1 text-sm font-semibold text-slate-700">{value}</p>
+        <p className="mt-1 break-words text-sm font-semibold text-slate-900">{value}</p>
       </div>
     </div>
   );

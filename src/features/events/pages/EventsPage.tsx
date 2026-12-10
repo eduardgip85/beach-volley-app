@@ -8,7 +8,7 @@ import { buildSeoTitle } from "../../../shared/seo/seo";
 import { usePageSeo } from "../../../shared/seo/usePageSeo";
 import { useAuth } from "../../auth/context/AuthContext";
 import { EventDiscoveryCard } from "../components/EventDiscoveryCard";
-import { useCountryScopedEvents } from "../hooks/useCountryScopedEvents";
+import { createDemoMapEvents } from "../../map/demoMapEvents";
 import { useEventFilters } from "../hooks/useEventFilters";
 import { useEventsPage } from "../hooks/useEventsPage";
 import type { Event } from "../types/event.types";
@@ -27,9 +27,14 @@ function getDaysFromToday(date: Date) {
 }
 
 export function EventsPage() {
-  const { t } = useTranslation();
-  const { events, loading, error } = useEventsPage();
+  const { t, i18n } = useTranslation();
   const { profile } = useAuth();
+  const { events, loading, error } = useEventsPage(profile?.id);
+  const isSpanish = i18n.language.startsWith("es");
+  const discoveryEvents = useMemo(
+    () => import.meta.env.DEV ? [...events, ...createDemoMapEvents(isSpanish)] : events,
+    [events, isSpanish]
+  );
   const [quickFilter, setQuickFilter] = useState<QuickFilter>("all");
 
   usePageSeo({
@@ -38,14 +43,9 @@ export function EventsPage() {
     canonicalPath: "/events",
   });
 
-  const hasCountryContext = Boolean(profile?.country?.trim());
-  const { countryScopedEvents, countryScopedLoading } = useCountryScopedEvents(
-    events,
-    profile?.country
-  );
   const { filteredEvents, filters, locations, updateFilter, clearFilters } =
-    useEventFilters(countryScopedEvents);
-  const isPageLoading = loading || countryScopedLoading;
+    useEventFilters(discoveryEvents);
+  const isPageLoading = loading;
 
   const quickFilteredEvents = useMemo(() => {
     const today = new Date();
@@ -174,7 +174,6 @@ export function EventsPage() {
       <EventFilters
         filters={filters}
         locations={locations}
-        showLocationFilter={hasCountryContext}
         onFilterChange={updateFilter}
         onClearFilters={clearAllFilters}
       />

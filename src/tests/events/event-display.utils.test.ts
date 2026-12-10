@@ -126,7 +126,7 @@ describe("event-display.utils", () => {
             getEventBadgeClasses(
                 createEvent({ type: "tournament", mode: null, maxParticipants: 16 })
             )
-        ).toBe("bg-blue-100 text-blue-700");
+        ).toBe("bg-yellow-100 text-yellow-800");
         expect(getEventVisibilityBadgeClasses("private")).toBe(
             "bg-slate-900 text-white"
         );

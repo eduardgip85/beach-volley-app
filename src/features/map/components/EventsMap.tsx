@@ -12,7 +12,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import { Link } from "react-router-dom";
-import { isDemoMapEvent } from "../demoMapEvents";
 import type { Event } from "../../events/types/event.types";
 import { isUnlimitedEventCapacity } from "../../events/types/event.types";
 import {
@@ -162,6 +161,7 @@ export function EventsMap({
             position={[event.latitude, event.longitude]}
             icon={getMarkerIcon(event, selectedEventId === event.id)}
             zIndexOffset={selectedEventId === event.id ? 1000 : 0}
+            bubblingMouseEvents={false}
             eventHandlers={{ click: () => selectEvent(event) }}
           />
         ))}
@@ -268,7 +268,7 @@ function MobileEventPreview({
   const price = getEventTournamentPriceLabel(event);
 
   return (
-    <article data-tour-detail="map" className="absolute bottom-3 left-3 right-3 z-[1500] overflow-hidden rounded-[1.5rem] bg-white shadow-2xl ring-1 ring-slate-200 md:hidden">
+    <article data-tour-detail="map" className="absolute bottom-6 left-3 right-3 z-[1500] overflow-hidden rounded-[1.5rem] bg-white shadow-2xl ring-1 ring-slate-200 md:left-auto md:w-[min(22rem,45%)]">
       <button
         type="button"
         onClick={onClose}
@@ -319,13 +319,13 @@ function MobileEventPreview({
         </div>
       </div>
 
-      {!isDemoMapEvent(event) && <Link
+      <Link
         to={`/events/${event.id}`}
         className="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-4 py-3 text-xs font-black text-blue-700"
       >
         {t("common.viewDetails")}
         <ChevronRight size={15} />
-      </Link>}
+      </Link>
     </article>
   );
 }
@@ -391,15 +391,13 @@ function MapEventListCard({
           </span>
         </span>
       </button>
-      {selected && !isDemoMapEvent(event) ? (
-        <Link
+      <Link
           to={`/events/${event.id}`}
           className="flex items-center justify-between border-t border-blue-100 bg-blue-50 px-4 py-2.5 text-xs font-black text-blue-700"
         >
           {t("common.viewDetails")}
           <ChevronRight size={15} />
-        </Link>
-      ) : null}
+      </Link>
     </article>
   );
 }

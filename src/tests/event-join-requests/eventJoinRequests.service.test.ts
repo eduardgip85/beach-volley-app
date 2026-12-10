@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
     acceptEventJoinRequest,
     getMyEventJoinRequests,
@@ -103,6 +103,7 @@ const requestRow = {
 
 describe("eventJoinRequests.service", () => {
     beforeEach(() => {
+        vi.setSystemTime(new Date("2026-05-16T12:00:00Z"));
         vi.clearAllMocks();
 
         mocks.mockGetCurrentProfile.mockResolvedValue({
@@ -176,6 +177,8 @@ describe("eventJoinRequests.service", () => {
             error: null,
         });
     });
+
+    afterEach(() => vi.useRealTimers());
 
     it("returns my private event join requests", async () => {
         mocks.mockRequestsOrder.mockResolvedValue({

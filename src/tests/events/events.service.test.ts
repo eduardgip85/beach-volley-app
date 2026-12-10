@@ -145,6 +145,7 @@ describe("events.service", () => {
                 status: "cancelled",
                 resultValidationStatus: null,
                 participantCount: 0,
+                tournamentSettings: null,
                 imageUrl: null,
                 createdBy: "user-1",
                 createdAt: "2026-04-30T10:00:00.000Z",
@@ -365,6 +366,10 @@ describe("events.service", () => {
 
     describe("updateEvent", () => {
         it("should update an event and return the mapped event", async () => {
+            mockSingle.mockResolvedValue({
+                data: { ...eventRow, title: "Updated Beach Match" },
+                error: null,
+            });
             mockMaybeSingle.mockResolvedValue({
                 data: {
                 ...eventRow,

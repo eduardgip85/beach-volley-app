@@ -129,7 +129,8 @@ describe("useEventForm", () => {
             longitude: 2.1734,
             startDate: new Date("2026-06-01T18:30").toISOString(),
             maxParticipants: 4,
-            imageUrl: null,
+            imageUrl: "/beach-match-comp.webp",
+            tournamentSettings: null,
         });
     });
 
@@ -166,7 +167,8 @@ describe("useEventForm", () => {
             longitude: 2.1734,
             startDate: new Date("2026-06-02T19:00").toISOString(),
             maxParticipants: 14,
-            imageUrl: null,
+            imageUrl: "/beach-open-play.webp",
+            tournamentSettings: null,
         });
     });
 
@@ -203,7 +205,8 @@ describe("useEventForm", () => {
             longitude: 2.1734,
             startDate: new Date("2026-06-03T20:00").toISOString(),
             maxParticipants: 9999,
-            imageUrl: null,
+            imageUrl: "/beach-open-play.webp",
+            tournamentSettings: null,
         });
     });
 
@@ -236,7 +239,7 @@ describe("useEventForm", () => {
         );
     });
 
-    it("blocks tournament submission", async () => {
+    it("submits a tournament with its registration and court settings", async () => {
         const onSubmit = vi.fn().mockResolvedValue(undefined);
 
         const { result } = renderHook(() =>
@@ -257,7 +260,18 @@ describe("useEventForm", () => {
             await result.current.actions.handleSubmit(createSubmitEvent());
         });
 
-        expect(onSubmit).not.toHaveBeenCalled();
-        expect(result.current.state.error).toBe("Tournament events are coming soon");
+        expect(onSubmit).toHaveBeenCalledOnce();
+        expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({
+            title: "Summer Tournament",
+            type: "tournament",
+            mode: null,
+            tournamentSettings: expect.objectContaining({
+                registrationType: "team",
+                teamFormat: "2v2",
+                entryFeeType: "free",
+                maxTeams: 8,
+                courtCount: 1,
+            }),
+        }));
     });
 });

@@ -1,6 +1,7 @@
 import { CalendarDays, ChevronRight, MapPin, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { isDemoMapEvent } from "../../map/demoMapEvents";
 import { isUnlimitedEventCapacity } from "../types/event.types";
 import type { Event } from "../types/event.types";
 import {
@@ -130,7 +131,7 @@ export function EventDiscoveryCard({ event }: Props) {
 
           <div className="mt-4 flex items-center justify-between border-t border-slate-200/80 pt-3">
             <span className={`text-xs font-black sm:text-sm ${isPast || isFull ? "text-slate-600" : "text-blue-600"}`}>
-              {isPast || isFull ? t("common.viewDetails") : t("eventCard.joinNow")}
+              {isPast || isFull || isDemoMapEvent(event) ? t("common.viewDetails") : t("eventCard.joinNow")}
             </span>
             <ChevronRight size={17} className="text-slate-400 transition group-hover:translate-x-1" />
           </div>
