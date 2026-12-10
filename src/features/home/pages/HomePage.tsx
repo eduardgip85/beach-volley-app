@@ -83,6 +83,7 @@ interface HomeCopy {
   statMatches: string;
   statPlayers: string;
   statOpenPlay: string;
+  flowEyebrow: string;
   flowTitle: string;
   flowBody: string;
   stepOneTitle: string;
@@ -91,6 +92,7 @@ interface HomeCopy {
   stepTwoBody: string;
   stepThreeTitle: string;
   stepThreeBody: string;
+  upcomingEyebrow: string;
   upcomingTitle: string;
   upcomingBody: string;
   viewAllEvents: string;
@@ -182,16 +184,18 @@ function getHomeCopy(isSpanish: boolean): HomeCopy {
       statMatches: "Partidos proximos",
       statPlayers: "Jugadores",
       statOpenPlay: "Open plays",
+      flowEyebrow: "Cómo funciona",
       flowTitle: "La app se entiende en 3 pasos",
-      flowBody: "Menos texto, mas accion: de buscar partido a jugarlo.",
+      flowBody: "Menos texto, más acción: de buscar partido a jugarlo.",
       stepOneTitle: "1. Mira el plan",
       stepOneBody: "Formato, pista, hora, plazas y visibilidad en una sola card.",
-      stepTwoTitle: "2. Unete o pide acceso",
-      stepTwoBody: "Abierto si es publico; solicitud si es privado.",
+      stepTwoTitle: "2. Únete o pide acceso",
+      stepTwoBody: "Únete si es público o pide acceso si es privado.",
       stepThreeTitle: "3. Coordina y cierra",
       stepThreeBody: "Chat del evento, material, resultado e historial.",
-      upcomingTitle: "Lo proximo que se juega",
-      upcomingBody: "Eventos publicos reales visibles ahora mismo.",
+      upcomingEyebrow: "Agenda",
+      upcomingTitle: "Lo próximo que se juega",
+      upcomingBody: "Consulta los próximos eventos públicos.",
       viewAllEvents: "Ver todos",
       loadingEvents: "Cargando eventos...",
       noEventsTitle: "Aun no hay eventos publicos",
@@ -283,6 +287,7 @@ function getHomeCopy(isSpanish: boolean): HomeCopy {
     statMatches: "Upcoming matches",
     statPlayers: "Players",
     statOpenPlay: "Open plays",
+    flowEyebrow: "How it works",
     flowTitle: "The app in 3 steps",
     flowBody: "Less reading, more action: from finding a match to playing it.",
     stepOneTitle: "1. Read the plan",
@@ -291,6 +296,7 @@ function getHomeCopy(isSpanish: boolean): HomeCopy {
     stepTwoBody: "Join directly when public; request access when private.",
     stepThreeTitle: "3. Coordinate and close",
     stepThreeBody: "Event chat, gear, result and history.",
+    upcomingEyebrow: "Schedule",
     upcomingTitle: "What is playing next",
     upcomingBody: "Real public events currently visible in the app.",
     viewAllEvents: "View all",
@@ -664,7 +670,7 @@ export function HomePage() {
       <section className="grid items-start gap-5 @4xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="min-w-0 rounded-[2rem] bg-[linear-gradient(180deg,#eff6ff_0%,#f8fafc_100%)] p-4 shadow-sm ring-1 ring-blue-100 sm:p-6">
           <p className="text-xs font-black uppercase tracking-[0.24em] text-blue-600">
-            Flow
+            {copy.flowEyebrow}
           </p>
           <h2 className="mt-4 text-3xl font-black tracking-[-0.03em] text-slate-950">
             {copy.flowTitle}
@@ -696,7 +702,7 @@ export function HomePage() {
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0 flex-[1_1_14rem]">
               <p className="text-xs font-black uppercase tracking-[0.24em] text-emerald-600">
-                Live
+                {copy.upcomingEyebrow}
               </p>
               <h2 className="mt-4 text-3xl font-black tracking-[-0.03em] text-slate-950">
                 {copy.upcomingTitle}

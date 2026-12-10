@@ -13,7 +13,7 @@ import { useEventFilters } from "../hooks/useEventFilters";
 import { useEventsPage } from "../hooks/useEventsPage";
 import type { Event } from "../types/event.types";
 
-type QuickFilter = "all" | "today" | "week" | "casual" | "competitive" | "tournament";
+type QuickFilter = "all" | "today" | "week" | "casual" | "competitive" | "open_play" | "tournament";
 
 function isSameDay(left: Date, right: Date) {
   return left.toDateString() === right.toDateString();
@@ -63,6 +63,8 @@ export function EventsPage() {
             return event.type === "match" && event.mode === "casual";
           case "competitive":
             return event.type === "match" && event.mode === "competitive";
+          case "open_play":
+            return event.type === "open_play";
           case "tournament":
             return event.type === "tournament";
           default:
@@ -94,6 +96,7 @@ export function EventsPage() {
     "week",
     "casual",
     "competitive",
+    "open_play",
     "tournament",
   ];
 

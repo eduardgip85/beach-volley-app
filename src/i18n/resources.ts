@@ -695,6 +695,7 @@ export const resources = {
                     week: "Next 7 days",
                     casual: "Casual",
                     competitive: "Competitive",
+                    open_play: "Open plays",
                     tournament: "Tournaments",
                 },
                 groups: {
@@ -890,6 +891,7 @@ export const resources = {
                     "Your public and private events will appear here once you create one.",
             },
             mapPage: {
+                showDemoEvents: "Show demo events",
                 seoDescription:
                     "Explore beach volleyball matches, open plays and tournaments by location on the Sandset map.",
                 loading: "Loading map...",
@@ -1100,6 +1102,7 @@ export const resources = {
                 },
             },
             eventDetail: {
+                demoReadOnly: "Demo event. Registration is unavailable.",
                 loading: "Loading event...",
                 notFoundTitle: "Event not found",
                 backToEvents: "Back to events",
@@ -2794,6 +2797,7 @@ export const resources = {
                     week: "Proximos 7 dias",
                     casual: "Casual",
                     competitive: "Competitivo",
+                    open_play: "Quedadas",
                     tournament: "Torneos",
                 },
                 groups: {
@@ -2989,6 +2993,7 @@ export const resources = {
                     "Tus eventos publicos y privados apareceran aqui cuando crees uno.",
             },
             mapPage: {
+                showDemoEvents: "Mostrar eventos de ejemplo",
                 seoDescription:
                     "Explora partidos, quedadas y torneos de voley playa por ubicacion en el mapa de Sandset.",
                 loading: "Cargando mapa...",
@@ -3199,6 +3204,7 @@ export const resources = {
                 },
             },
             eventDetail: {
+                demoReadOnly: "Evento de demostración. Las inscripciones no están disponibles.",
                 loading: "Cargando evento...",
                 notFoundTitle: "Evento no encontrado",
                 backToEvents: "Volver a eventos",

@@ -132,7 +132,7 @@ export function MapPage() {
               onChange={(event) => setShowExamples(event.target.checked)}
               className="accent-blue-700"
             />
-            {isSpanish ? "Mostrar eventos de ejemplo" : "Show demo events"}
+            {t("mapPage.showDemoEvents")}
           </label>
         )}
       </div>

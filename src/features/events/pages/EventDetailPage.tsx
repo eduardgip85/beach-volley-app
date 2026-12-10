@@ -242,7 +242,7 @@ export function EventDetailPage() {
     <article className="mx-auto max-w-2xl space-y-4 rounded-3xl bg-white p-5 shadow-sm sm:p-8">
       <h1 className="text-2xl font-black text-slate-950">{demo.title}</h1>
       <p className="text-slate-700">
-        {isSpanish ? "Evento de demostración. Las inscripciones no están disponibles." : "Demo event. Registration is unavailable."}
+        {t("eventDetail.demoReadOnly")}
       </p>
       <div className="rounded-2xl bg-slate-50 p-4 text-slate-800">
         <p>{demo.locationName}</p>
