@@ -570,6 +570,7 @@ export function EventForm({
             ) : null}
 
             <form
+                data-tour-target="create"
                 onSubmit={onSubmit}
                 className="rounded-4xl bg-white p-6 shadow-sm md:p-8"
             >

@@ -3,7 +3,7 @@ import { Navigate, createBrowserRouter } from "react-router-dom";
 
 import { AuthLayout } from "../layouts/AuthLayout";
 import { AppLayout } from "../layouts/AppLayout";
-import { AppLoadingScreen } from "../components/AppLoadingScreen";
+import { RoutePending } from "../components/AppLoadingScreen";
 
 import { ProtectedRoute } from "../routes/ProtectedRoute";
 import { AdminRoute } from "../routes/AdminRoute";
@@ -219,7 +219,7 @@ const AdminDeletionRequestsPage = lazyWithReload(() =>
 function withSuspense(page: ReactNode) {
   return (
     <Suspense
-      fallback={<AppLoadingScreen compact />}
+      fallback={<RoutePending />}
     >
       {page}
     </Suspense>

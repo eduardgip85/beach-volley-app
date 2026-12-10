@@ -97,6 +97,7 @@ export function RegisterPage() {
             await loginWithGoogle(redirectTo);
         } catch {
             setError(t("auth.googleError"));
+        } finally {
             setLoading(false);
         }
     }

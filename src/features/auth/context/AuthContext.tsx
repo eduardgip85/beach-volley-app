@@ -58,6 +58,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
 
     useEffect(() => {
+        let currentUserId: string | undefined;
         async function loadSession() {
         try {
             setLoading(true);
@@ -68,6 +69,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
             throw error;
             }
 
+            currentUserId = data.session?.user.id;
             setSession(data.session);
 
             if (data.session) {
@@ -89,7 +91,10 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
         const {
         data: { subscription },
-        } = supabase.auth.onAuthStateChange((_event, newSession) => {
+        } = supabase.auth.onAuthStateChange((event, newSession) => {
+        if (event === "INITIAL_SESSION") return;
+        const sameUser = newSession?.user.id === currentUserId;
+        currentUserId = newSession?.user.id;
         setSession(newSession);
 
         if (!newSession) {
@@ -97,6 +102,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
             setLoading(false);
             return;
         }
+
+        if (sameUser && (event === "SIGNED_IN" || event === "TOKEN_REFRESHED")) return;
 
         setTimeout(async () => {
             await refreshProfile();

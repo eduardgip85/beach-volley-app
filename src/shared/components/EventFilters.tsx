@@ -1,5 +1,5 @@
-import { CalendarDays, ChevronDown, Search } from "lucide-react";
-import { useState } from "react";
+import { ChevronDown, Search, SlidersHorizontal } from "lucide-react";
+import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type {
   EventFiltersState,
@@ -29,6 +29,7 @@ export function EventFilters({
   onClearFilters,
 }: EventFiltersProps) {
   const { t } = useTranslation();
+  const controlsId = useId();
   const [isOpen, setIsOpen] = useState(false);
 
   const hasFilters =
@@ -41,65 +42,39 @@ export function EventFilters({
     filters.myEventsOnly;
 
   return (
-    <div className="mt-4 rounded-3xl bg-white p-4 shadow-sm sm:p-5">
-      {/* Mobile search + toggle */}
-      <div className="flex gap-3 lg:hidden">
-        <div className="flex flex-1 items-center gap-3 rounded-2xl bg-slate-50 px-4 py-3">
-          <Search size={18} className="text-slate-400" />
+    <div className="@container rounded-3xl bg-white p-3 shadow-sm sm:p-5">
+      <div className="flex items-center gap-2">
+        <label className="flex min-w-0 flex-1 items-center gap-2 rounded-2xl bg-slate-50 px-3">
+          <Search size={18} className="shrink-0 text-slate-500" aria-hidden="true" />
           <input
+            type="search"
+            aria-label={t("filters.searchEvents")}
             value={filters.search}
             onChange={(event) => onFilterChange("search", event.target.value)}
             placeholder={t("filters.searchEvents")}
-            className="w-full bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
+            className="min-h-12 min-w-0 flex-1 rounded-xl bg-transparent text-base text-slate-900 sm:text-sm"
           />
-        </div>
-
+        </label>
         <button
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
-          className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-900 text-white"
+          aria-expanded={isOpen}
+          aria-controls={controlsId}
+          className={`inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-2xl px-3 text-sm font-bold @3xl:hidden ${
+            hasFilters ? "bg-blue-100 text-blue-900" : "bg-slate-100 text-slate-800"
+          }`}
         >
-          <ChevronDown
-            size={20}
-            className={`transition-transform ${isOpen ? "rotate-180" : ""}`}
-          />
+          <SlidersHorizontal size={16} aria-hidden="true" />
+          {t("filters.heading")}
+          <ChevronDown size={14} aria-hidden="true" className={isOpen ? "rotate-180" : ""} />
         </button>
       </div>
-
-      {/* Mobile hidden filters */}
-      {isOpen && (
-        <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:hidden">
-          <FiltersContent
-            filters={filters}
-            locations={locations}
-            showMyEventsFilter={showMyEventsFilter}
-            onFilterChange={onFilterChange}
-            onClearFilters={onClearFilters}
-            hasFilters={hasFilters}
-            t={t}
-          />
-        </div>
-      )}
-
-      {/* Desktop filters */}
       <div
-        className={[
-          "hidden gap-3 lg:grid",
-          showLocationFilter
-            ? "lg:grid-cols-[minmax(0,1fr)_150px_150px_150px_180px_180px_auto_auto]"
-            : "lg:grid-cols-[minmax(0,1fr)_150px_150px_150px_180px_auto_auto]",
-        ].join(" ")}
+        id={controlsId}
+        className={`mt-3 gap-2.5 @3xl:grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] ${
+          isOpen ? "grid" : "hidden"
+        }`}
       >
-        <div className="flex items-center gap-3 rounded-2xl bg-slate-50 px-4 py-3">
-          <Search size={18} className="text-slate-400" />
-          <input
-            value={filters.search}
-            onChange={(event) => onFilterChange("search", event.target.value)}
-            placeholder={t("filters.searchEvents")}
-            className="w-full bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-400"
-          />
-        </div>
-
         <FiltersContent
           filters={filters}
           locations={locations}
@@ -128,11 +103,12 @@ function FiltersContent({
   return (
     <>
       <select
+        aria-label={t("filters.allTypes")}
         value={filters.type}
         onChange={(event) =>
           onFilterChange("type", event.target.value as EventTypeFilter)
         }
-        className="w-full rounded-2xl border-0 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none"
+        className="min-h-12 w-full min-w-0 rounded-2xl bg-slate-50 px-3 text-base text-slate-900 sm:text-sm"
       >
         <option value="all">{t("filters.allTypes")}</option>
         <option value="match">{t("eventTypes.match")}</option>
@@ -141,11 +117,12 @@ function FiltersContent({
       </select>
 
       <select
+        aria-label={t("filters.allFormats")}
         value={filters.mode}
         onChange={(event) =>
           onFilterChange("mode", event.target.value as EventModeFilter)
         }
-        className="w-full rounded-2xl border-0 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none"
+        className="min-h-12 w-full min-w-0 rounded-2xl bg-slate-50 px-3 text-base text-slate-900 sm:text-sm"
       >
         <option value="all">{t("filters.allFormats")}</option>
         <option value="casual">{t("eventModes.casual")}</option>
@@ -153,11 +130,12 @@ function FiltersContent({
       </select>
 
       <select
+        aria-label={t("filters.allPrices")}
         value={filters.price}
         onChange={(event) =>
           onFilterChange("price", event.target.value as EventPriceFilter)
         }
-        className="w-full rounded-2xl border-0 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none"
+        className="min-h-12 w-full min-w-0 rounded-2xl bg-slate-50 px-3 text-base text-slate-900 sm:text-sm"
       >
         <option value="all">{t("filters.allPrices")}</option>
         <option value="free">{t("filters.freeOnly")}</option>
@@ -169,9 +147,10 @@ function FiltersContent({
 
       {showLocationFilter ? (
         <select
+          aria-label={t("filters.allLocations")}
           value={filters.location}
           onChange={(event) => onFilterChange("location", event.target.value)}
-          className="w-full rounded-2xl border-0 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none"
+          className="min-h-12 w-full min-w-0 rounded-2xl bg-slate-50 px-3 text-base text-slate-900 sm:text-sm"
         >
           <option value="all">{t("filters.allLocations")}</option>
 
@@ -183,14 +162,14 @@ function FiltersContent({
         </select>
       ) : null}
 
-      <div className="flex items-center gap-3 rounded-2xl bg-slate-50 px-4 py-3">
+      <div className="min-w-0 rounded-2xl bg-slate-50 px-3">
         <input
           type="date"
+          aria-label={t("filters.date")}
           value={filters.date}
           onChange={(event) => onFilterChange("date", event.target.value)}
-          className="w-full bg-transparent text-sm text-slate-900 outline-none"
+          className="min-h-12 w-full min-w-0 bg-transparent text-base text-slate-900 sm:text-sm"
         />
-        <CalendarDays size={17} className="text-slate-400" />
       </div>
 
       {showMyEventsFilter ? (
@@ -201,7 +180,7 @@ function FiltersContent({
             onChange={(event) =>
               onFilterChange("myEventsOnly", event.target.checked)
             }
-            className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+            className="h-4 w-4 shrink-0 accent-blue-700"
           />
           {t("filters.myEvents")}
         </label>

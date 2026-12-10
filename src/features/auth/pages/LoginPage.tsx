@@ -52,6 +52,7 @@ export function LoginPage() {
             await loginWithGoogle(redirectTo);
         } catch {
             setError(t("auth.googleError"));
+        } finally {
             setLoading(false);
         }
     }

@@ -22,6 +22,7 @@ import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useGoogleAnalyticsPageTracking } from "../shared/analytics/googleAnalytics";
 import { CookieConsentBanner } from "../shared/components/CookieConsentBanner";
+import { WelcomeTour } from "../features/onboarding/components/WelcomeTour";
 import { useAuth } from "../features/auth/context/AuthContext";
 import { usePendingIncomingFriendRequests } from "../features/friends/hooks/usePendingIncomingFriendRequests";
 import { useUnreadNotifications } from "../features/notifications/hooks/useUnreadNotifications";
@@ -108,7 +109,7 @@ export function AppLayout() {
       left: 0,
       behavior: "auto",
     });
-  }, [location.pathname, location.search]);
+  }, [location.pathname]);
 
   useEffect(() => {
     if (loading || !isAuthenticated || !profile) {
@@ -473,6 +474,9 @@ export function AppLayout() {
 
       <main className="app-min-h-screen min-w-0 flex-1 lg:ml-64">
         <div className="app-content-shell mx-auto w-full max-w-[1600px]">
+          {!loading && isAuthenticated && profile?.country && profile.preferredMatchMode && !isOnboardingRoute && (
+            <WelcomeTour key={profile.id} profileId={profile.id} />
+          )}
           <Outlet />
         </div>
       </main>

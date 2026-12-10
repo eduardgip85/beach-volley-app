@@ -217,7 +217,8 @@ export async function loginWithGoogle(redirectTo = "/events") {
 
     if (error) throw error;
 
-    if (isNativePlatform() && data.url) {
+    if (isNativePlatform()) {
+        if (!data.url) throw new Error("Missing Google authorization URL");
         await openNativeBrowser(data.url);
     }
 

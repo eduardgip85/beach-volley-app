@@ -52,6 +52,7 @@ export function RankingPage() {
                                     type="button"
                                     onClick={() => setShowLegend((current) => !current)}
                                     className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-white backdrop-blur transition hover:bg-white/15"
+                                    data-tour-target="ranking"
                                     aria-label={t("ranking.showLegend")}
                                 >
                                     <HelpCircle size={18} />

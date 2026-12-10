@@ -16,7 +16,7 @@ export function CalendarHeader({
 }: CalendarHeaderProps) {
     const { t, i18n } = useTranslation();
     return (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[1.75rem] bg-slate-950 px-4 py-4 text-white shadow-lg sm:px-5">
+        <div data-tour-target="calendar" className="flex flex-wrap items-center justify-between gap-3 rounded-[1.75rem] bg-slate-950 px-4 py-4 text-white shadow-lg sm:px-5">
             <div className="flex min-w-0 items-center gap-3">
                 <span className="hidden h-11 w-11 items-center justify-center rounded-2xl bg-yellow-300 text-slate-950 sm:flex">
                     <CalendarDays size={21} />

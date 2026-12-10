@@ -65,7 +65,7 @@ export function ProfilePage() {
 
   return (
     <section className="space-y-5 sm:space-y-6 md:space-y-8">
-      <div className="overflow-hidden rounded-[2rem] bg-white shadow-sm">
+      <div data-tour-target="profileCard" className="overflow-hidden rounded-[2rem] bg-white shadow-sm">
         <div className="bg-[radial-gradient(circle_at_top,_rgba(59,130,246,0.12),_transparent_42%),linear-gradient(180deg,_rgba(248,250,252,1)_0%,_rgba(255,255,255,1)_100%)] p-5 sm:p-6 md:p-8">
           <div className="flex flex-col items-center gap-5 text-center sm:flex-row sm:items-center sm:text-left">
             {profile.avatarUrl ? (
@@ -138,7 +138,9 @@ export function ProfilePage() {
         </div>
       </div>
 
-      <ProfileStatsCard stats={stats} loading={statsLoading} />
+      <div data-tour-target="profileStats">
+        <ProfileStatsCard stats={stats} loading={statsLoading} />
+      </div>
 
       {statsError && (
         <p className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-600">
@@ -146,7 +148,7 @@ export function ProfilePage() {
         </p>
       )}
 
-      <div className="grid gap-5 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] xl:items-start">
+      <div data-tour-target="profileActivity" className="grid gap-5 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] xl:items-start">
         <PlayerPreferencesSection profile={profile} />
 
         <RecentMatchesSection
@@ -155,18 +157,20 @@ export function ProfilePage() {
         />
       </div>
 
-      <PremiumHistorySection
-        userId={profile.id}
-        insights={insights}
-        loading={insightsLoading}
-        error={insightsError}
-        selectedFilter={selectedFilter}
-        onFilterChange={setSelectedFilter}
-      />
+      <div data-tour-target="profileHistory">
+        <PremiumHistorySection
+          userId={profile.id}
+          insights={insights}
+          loading={insightsLoading}
+          error={insightsError}
+          selectedFilter={selectedFilter}
+          onFilterChange={setSelectedFilter}
+        />
+      </div>
 
       <IdeasInlineCta context="profile" tone="sand" />
 
-      <div className="grid gap-5 xl:grid-cols-2">
+      <div data-tour-target="profileInvitations" className="grid gap-5 xl:grid-cols-2">
         <MyEventJoinRequestsSection
           requests={myJoinRequests}
           loading={joinRequestsLoading}

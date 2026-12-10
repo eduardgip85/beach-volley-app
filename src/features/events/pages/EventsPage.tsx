@@ -144,7 +144,7 @@ export function EventsPage() {
           </div>
         </div>
 
-        <div className="mt-6 flex flex-wrap gap-2">
+        <div data-tour-target="events" className="mt-6 flex flex-wrap gap-2">
           {quickFilters.map((filter) => (
             <button
               key={filter}

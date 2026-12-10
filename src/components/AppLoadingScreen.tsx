@@ -5,6 +5,17 @@ type AppLoadingScreenProps = {
   compact?: boolean;
 };
 
+export function RoutePending() {
+  const { t } = useTranslation();
+
+  return (
+    <div role="status" className="h-1 overflow-hidden rounded-full bg-blue-100">
+      <span className="sr-only">{t("common.loadingPage")}</span>
+      <div className="h-full w-1/3 rounded-full bg-blue-600 motion-safe:animate-pulse" />
+    </div>
+  );
+}
+
 export function AppLoadingScreen({
   compact = false,
 }: AppLoadingScreenProps) {

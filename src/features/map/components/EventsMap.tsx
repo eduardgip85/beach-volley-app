@@ -12,6 +12,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import { Link } from "react-router-dom";
+import { isDemoMapEvent } from "../demoMapEvents";
 import type { Event } from "../../events/types/event.types";
 import { isUnlimitedEventCapacity } from "../../events/types/event.types";
 import {
@@ -91,7 +92,7 @@ export function EventsMap({
     () =>
       (appliedBounds
         ? events.filter((event) => appliedBounds.contains([event.latitude, event.longitude]))
-        : events
+        : [...events]
       ).sort((left, right) => left.startDate.localeCompare(right.startDate)),
     [appliedBounds, events]
   );
@@ -136,7 +137,7 @@ export function EventsMap({
   }
 
   return (
-    <div className="relative h-full w-full overflow-hidden rounded-[1.75rem] bg-slate-200">
+    <div data-tour-target="map" className="relative h-full w-full overflow-hidden rounded-[1.75rem] bg-slate-200">
       <MapContainer
         ref={setMap}
         center={defaultCenter}
@@ -145,8 +146,9 @@ export function EventsMap({
         className="h-full w-full"
       >
         <TileLayer
-          attribution="&copy; OpenStreetMap contributors"
-          url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png"
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+          maxNativeZoom={19}
         />
         <MapViewportController defaultCenter={defaultCenter} defaultZoom={defaultZoom} />
         <MapMovementListener
@@ -266,7 +268,7 @@ function MobileEventPreview({
   const price = getEventTournamentPriceLabel(event);
 
   return (
-    <article className="absolute bottom-3 left-3 right-3 z-[1500] overflow-hidden rounded-[1.5rem] bg-white shadow-2xl ring-1 ring-slate-200 md:hidden">
+    <article data-tour-detail="map" className="absolute bottom-3 left-3 right-3 z-[1500] overflow-hidden rounded-[1.5rem] bg-white shadow-2xl ring-1 ring-slate-200 md:hidden">
       <button
         type="button"
         onClick={onClose}
@@ -317,13 +319,13 @@ function MobileEventPreview({
         </div>
       </div>
 
-      <Link
+      {!isDemoMapEvent(event) && <Link
         to={`/events/${event.id}`}
         className="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-4 py-3 text-xs font-black text-blue-700"
       >
         {t("common.viewDetails")}
         <ChevronRight size={15} />
-      </Link>
+      </Link>}
     </article>
   );
 }
@@ -389,7 +391,7 @@ function MapEventListCard({
           </span>
         </span>
       </button>
-      {selected ? (
+      {selected && !isDemoMapEvent(event) ? (
         <Link
           to={`/events/${event.id}`}
           className="flex items-center justify-between border-t border-blue-100 bg-blue-50 px-4 py-2.5 text-xs font-black text-blue-700"

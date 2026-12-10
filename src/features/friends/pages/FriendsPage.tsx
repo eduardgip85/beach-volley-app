@@ -43,6 +43,7 @@ export function FriendsPage() {
                 </p>
             ) : null}
 
+            <div data-tour-target="community">
             <FriendsSearchSection
                 query={state.searchQuery}
                 onQueryChange={actions.setSearchQuery}
@@ -54,6 +55,7 @@ export function FriendsPage() {
                 getRelationshipStatus={helpers.getRelationshipStatus}
                 onSendRequest={actions.sendRequest}
             />
+            </div>
 
             <FriendRequestsSection
                 incomingRequests={state.incomingRequests}

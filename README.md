@@ -237,6 +237,27 @@ What this phase adds:
 
 Supabase dashboard setup still required:
 
+### Google sign-in
+
+1. In Google Auth Platform, configure the consent screen and create an OAuth client
+   of type **Web application**. If the Google app is in testing mode, add the Google
+   accounts you will use as test users.
+2. In Google, add the callback URL shown by the Google provider settings in the
+   Supabase dashboard as an authorized redirect URI. It is normally
+   `https://<project-ref>.supabase.co/auth/v1/callback`.
+3. In Supabase Authentication, enable the Google provider and save the OAuth
+   client ID and client secret there. Keep the secret out of frontend variables
+   and version control.
+4. In Supabase URL Configuration, allow the app's return URLs, including
+   `https://sandset.app/auth/callback?redirect=**`,
+   `http://localhost:5173/auth/callback?redirect=**` for local testing, and
+   `app.sandset.mobile://auth/callback?redirect=**` for Android.
+   The Google client redirects to Supabase, and Supabase redirects to Sandset.
+
+See the [Supabase Google setup guide](https://supabase.com/docs/guides/auth/social-sign-in/auth-google).
+
+### Other authentication redirects
+
 1. Go to `Authentication > URL Configuration`
 2. Add these redirect URLs:
    - `app.sandset.mobile://**`

@@ -457,7 +457,7 @@ export function FeatureRequestsPage() {
         </div>
       ) : null}
 
-      <div className="rounded-[2rem] bg-white p-6 shadow-sm md:p-8">
+      <div data-tour-target="ideas" className="rounded-[2rem] bg-white p-6 shadow-sm md:p-8">
         <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
           <div className="max-w-2xl">
             <div className="inline-flex items-center gap-2 rounded-full bg-amber-50 px-3 py-2 text-xs font-black uppercase tracking-[0.18em] text-amber-700">

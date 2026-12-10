@@ -15,7 +15,6 @@ import {
 import { useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { AppLoadingScreen } from "../../../components/AppLoadingScreen";
 import {
   DEFAULT_OG_IMAGE,
   SITE_URL,
@@ -402,10 +401,6 @@ export function HomePage() {
   const isInitialLoading =
     loading && !error && totalEvents === 0 && totalPlayers === 0;
 
-  if (isInitialLoading) {
-    return <AppLoadingScreen />;
-  }
-
   const secondaryCta = isAuthenticated
     ? { label: copy.secondaryCta, to: "/events/create" }
     : { label: copy.secondaryCta, to: "/login?redirect=%2Fevents%2Fcreate" };
@@ -460,10 +455,10 @@ export function HomePage() {
             <VisualMatchCard copy={copy} />
 
             <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-              <StatTile label={copy.statEvents} value={totalEvents} />
-              <StatTile label={copy.statMatches} value={activeMatches} />
-              <StatTile label={copy.statPlayers} value={totalPlayers} />
-              <StatTile label={copy.statOpenPlay} value={openPlayCount} />
+              <StatTile label={copy.statEvents} value={isInitialLoading ? null : totalEvents} />
+              <StatTile label={copy.statMatches} value={isInitialLoading ? null : activeMatches} />
+              <StatTile label={copy.statPlayers} value={isInitialLoading ? null : totalPlayers} />
+              <StatTile label={copy.statOpenPlay} value={isInitialLoading ? null : openPlayCount} />
             </div>
           </div>
         </div>
@@ -1041,13 +1036,13 @@ function VisualPill({ icon, text }: { icon: ReactNode; text: string }) {
   );
 }
 
-function StatTile({ label, value }: { label: string; value: number }) {
+function StatTile({ label, value }: { label: string; value: number | null }) {
   return (
     <div className="rounded-[1.5rem] bg-white/80 p-4 shadow-sm ring-1 ring-white/70 backdrop-blur-md">
       <p className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">
         {label}
       </p>
-      <p className="mt-2 text-3xl font-black text-slate-950">{value}</p>
+      <p className="mt-2 text-3xl font-black text-slate-950">{value ?? "—"}</p>
     </div>
   );
 }
