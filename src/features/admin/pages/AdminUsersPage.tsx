@@ -1,10 +1,7 @@
 import {
-  CalendarDays,
   ChevronLeft,
   ChevronRight,
-  Mail,
   Search,
-  Shield,
   User,
   UserCog,
   X,
@@ -248,14 +245,9 @@ export function AdminUsersPage() {
 
       {pagedUsers.length > 0 ? (
         <>
-          <div className="space-y-3 md:hidden">
-            {pagedUsers.map((user) => (
-              <UserCard key={user.id} user={user} locale={i18n.language} />
-            ))}
-          </div>
-
-          <div className="hidden overflow-hidden rounded-[1.75rem] bg-white shadow-sm md:block">
-            <table className="w-full text-left">
+          <div role="region" aria-label={t("adminUsers.title")} tabIndex={0} className="overflow-x-auto rounded-[1.75rem] bg-white shadow-sm">
+            <table className="min-w-[36rem] w-full text-left">
+              <caption className="sr-only">{t("adminUsers.title")}</caption>
               <thead className="bg-slate-50 text-xs font-black uppercase tracking-[0.14em] text-slate-500">
                 <tr>
                   <th className="p-4">{t("adminUsers.name")}</th>
@@ -274,7 +266,7 @@ export function AdminUsersPage() {
                         <span className="font-bold text-slate-950">{user.full_name}</span>
                       </div>
                     </td>
-                    <td className="p-4 text-sm text-slate-500">{user.email}</td>
+                    <td className="max-w-72 break-all p-4 text-sm text-slate-600">{user.email}</td>
                     <td className="p-4"><RoleBadge role={user.role} /></td>
                     <td className="p-4 text-sm text-slate-500">
                       {new Date(user.created_at).toLocaleDateString(i18n.language)}
@@ -351,52 +343,6 @@ function RoleBadge({ role }: { role: AdminUser["role"] }) {
     >
       {role}
     </span>
-  );
-}
-
-function UserCard({ user, locale }: { user: AdminUser; locale: string }) {
-  const { t } = useTranslation();
-
-  return (
-    <article className="rounded-[1.6rem] bg-white p-5 shadow-sm">
-      <div className="flex items-start gap-3">
-        <Avatar user={user} />
-        <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <h2 className="truncate text-lg font-black text-slate-950">{user.full_name}</h2>
-              <p className="mt-1 flex items-center gap-2 truncate text-sm text-slate-500">
-                <Mail size={14} />
-                {user.email}
-              </p>
-            </div>
-            <RoleBadge role={user.role} />
-          </div>
-          <div className="mt-4 grid grid-cols-2 gap-2">
-            <div className="rounded-2xl bg-slate-50 p-3">
-              <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.12em] text-slate-400">
-                <Shield size={13} /> {t("adminUsers.role")}
-              </p>
-              <p className="mt-1 text-sm font-bold capitalize text-slate-800">{user.role}</p>
-            </div>
-            <div className="rounded-2xl bg-slate-50 p-3">
-              <p className="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.12em] text-slate-400">
-                <CalendarDays size={13} /> {t("adminUsers.created")}
-              </p>
-              <p className="mt-1 text-sm font-bold text-slate-800">
-                {new Date(user.created_at).toLocaleDateString(locale)}
-              </p>
-            </div>
-          </div>
-          <Link
-            to={`/players/${user.id}`}
-            className="mt-3 flex w-full items-center justify-center rounded-2xl bg-slate-950 px-4 py-3 text-sm font-bold text-white"
-          >
-            {t("adminUsers.viewProfile")}
-          </Link>
-        </div>
-      </div>
-    </article>
   );
 }
 

@@ -6,6 +6,7 @@ import {
 
 const mockSelect = vi.fn();
 const mockOrder = vi.fn();
+const mockRange = vi.fn();
 const mockDelete = vi.fn();
 const mockEq = vi.fn();
 
@@ -32,6 +33,7 @@ describe("adminUsers.service", () => {
         mockSelect.mockReturnValue({
         order: mockOrder,
         });
+        mockOrder.mockReturnValue({ order: mockOrder, range: mockRange });
 
         mockDelete.mockReturnValue({
         eq: mockEq,
@@ -50,7 +52,7 @@ describe("adminUsers.service", () => {
                 },
             ];
 
-            mockOrder.mockResolvedValue({
+            mockRange.mockResolvedValue({
                 data: users,
                 error: null,
             });
@@ -58,14 +60,27 @@ describe("adminUsers.service", () => {
             const result = await getAllUsers();
 
             expect(result).toEqual(users);
-            expect(mockSelect).toHaveBeenCalledWith("*");
+            expect(mockSelect).toHaveBeenCalledWith("id, full_name, email, role, created_at");
             expect(mockOrder).toHaveBeenCalledWith("created_at", {
                 ascending: false,
             });
+            expect(mockOrder).toHaveBeenCalledWith("id", { ascending: true });
+            expect(mockRange).toHaveBeenCalledWith(0, 99);
+        });
+
+        it("continues loading profiles beyond the first batch", async () => {
+            const firstBatch = Array.from({ length: 100 }, (_, index) => ({ id: String(index) }));
+            const finalBatch = [{ id: "100" }];
+            mockRange
+                .mockResolvedValueOnce({ data: firstBatch, error: null })
+                .mockResolvedValueOnce({ data: finalBatch, error: null });
+
+            await expect(getAllUsers()).resolves.toEqual([...firstBatch, ...finalBatch]);
+            expect(mockRange).toHaveBeenNthCalledWith(2, 100, 199);
         });
 
         it("should throw when users query fails", async () => {
-            mockOrder.mockResolvedValue({
+            mockRange.mockResolvedValue({
                 data: null,
                 error: new Error("Users failed"),
             });

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { AnalyticsPanel } from "./AnalyticsPanel";
 import type { AnalyticsRatioPoint } from "../types/stats.types";
 
-const defaultColors = ["#2563eb", "#10b981", "#f59e0b", "#f43f5e", "#0f172a"];
+const defaultColors = ["#146b80", "#15805e", "#b56313", "#bc385a", "#514298"];
 
 interface AnalyticsPieChartCardProps {
   title: string;
@@ -23,9 +23,12 @@ export function AnalyticsPieChartCard({
 
   return (
     <AnalyticsPanel title={title} description={description}>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_12rem] lg:items-center">
+      {totalValue === 0 ? (
+        <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">{t("adminStats.topList.noData")}</p>
+      ) : (
+      <div className="grid min-w-0 gap-4 @lg:grid-cols-[minmax(0,1fr)_minmax(10rem,0.9fr)] @lg:items-center">
         <div className="h-48 w-full pr-2 sm:h-64 sm:pr-0">
-          <ResponsiveContainer width="100%" height="100%">
+          <ResponsiveContainer width="100%" height="100%" minWidth={0}>
             <PieChart>
               <Pie
                 data={data}
@@ -36,6 +39,7 @@ export function AnalyticsPieChartCard({
                 innerRadius="38%"
                 outerRadius="62%"
                 paddingAngle={3}
+                isAnimationActive={false}
               >
                 {data.map((entry, index) => (
                   <Cell
@@ -81,6 +85,7 @@ export function AnalyticsPieChartCard({
           </div>
         </div>
       </div>
+      )}
     </AnalyticsPanel>
   );
 }

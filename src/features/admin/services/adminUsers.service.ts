@@ -1,14 +1,26 @@
 import { supabase } from "../../../config/supabase";
 
 export async function getAllUsers() {
-  const { data, error } = await supabase
+  const pageSize = 100;
+  const query = () => supabase
     .from("profiles")
-    .select("*")
-    .order("created_at", { ascending: false });
+    .select("id, full_name, email, role, created_at")
+    .order("created_at", { ascending: false })
+    .order("id", { ascending: true });
 
-  if (error) throw error;
+  const first = await query().range(0, pageSize - 1);
+  if (first.error) throw first.error;
 
-  return data;
+  const users = [...first.data];
+  let batchSize = first.data.length;
+  while (batchSize === pageSize) {
+    const offset = users.length;
+    const { data, error } = await query().range(offset, offset + pageSize - 1);
+    if (error) throw error;
+    users.push(...data);
+    batchSize = data.length;
+  }
+  return users;
 }
 
 export async function deleteEvent(eventId: string): Promise<void> {

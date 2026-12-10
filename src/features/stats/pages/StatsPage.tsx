@@ -258,7 +258,7 @@ export function StatsPage() {
           title={t("adminStats.charts.userGrowthTitle")}
           description={t("adminStats.charts.userGrowthDescription")}
           data={stats.userAnalytics.newUsersTrend}
-          color="#2563eb"
+          color="var(--color-blue-600)"
         />
 
         <AnalyticsBarChartCard

@@ -7,6 +7,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { useTranslation } from "react-i18next";
 import { AnalyticsPanel } from "./AnalyticsPanel";
 import type { AnalyticsTrendPoint, RatingDistributionBucket } from "../types/stats.types";
 
@@ -37,12 +38,16 @@ export function AnalyticsBarChartCard({
   description,
   data,
   dataKey = "count",
-  color = "#2563eb",
+  color = "var(--color-blue-600)",
 }: AnalyticsBarChartCardProps) {
+  const { t } = useTranslation();
   return (
     <AnalyticsPanel title={title} description={description}>
-      <div className="h-56 w-full pr-2 sm:h-64 sm:pr-0">
-        <ResponsiveContainer width="100%" height="100%">
+      {data.length === 0 ? (
+        <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-600">{t("adminStats.topList.noData")}</p>
+      ) : (
+      <div className="h-56 w-full min-w-0 sm:h-64">
+        <ResponsiveContainer width="100%" height="100%" minWidth={0}>
           <BarChart
             data={data}
             margin={{ left: -8, right: 8, top: 12, bottom: 0 }}
@@ -55,8 +60,8 @@ export function AnalyticsBarChartCard({
               tick={{ fontSize: 10, fill: "#64748b" }}
               axisLine={false}
               tickLine={false}
-              interval={0}
-              minTickGap={10}
+              interval="preserveStartEnd"
+              minTickGap={16}
               angle={0}
               textAnchor="middle"
               height={32}
@@ -71,16 +76,20 @@ export function AnalyticsBarChartCard({
             />
             <Tooltip
               labelFormatter={(value) => formatChartLabel(String(value))}
+              cursor={{ fill: "var(--color-blue-50)" }}
+              contentStyle={{ borderRadius: 12, borderColor: "#e2e8f0" }}
             />
             <Bar
               dataKey={dataKey}
               fill={color}
               radius={[10, 10, 0, 0]}
               maxBarSize={44}
+              isAnimationActive={false}
             />
           </BarChart>
         </ResponsiveContainer>
       </div>
+      )}
     </AnalyticsPanel>
   );
 }
