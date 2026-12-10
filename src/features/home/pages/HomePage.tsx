@@ -423,15 +423,14 @@ export function HomePage() {
 
   return (
     <section className="relative mx-auto flex w-full max-w-[1540px] flex-col gap-5 overflow-hidden px-3 pb-8 sm:px-5 lg:px-8 2xl:px-10">
-      <section className="relative overflow-hidden rounded-[2rem] bg-[#f7efe1] p-4 shadow-sm ring-1 ring-black/5 sm:p-6 lg:min-h-[620px] lg:p-8">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_12%_18%,rgba(255,255,255,0.95),transparent_24%),radial-gradient(circle_at_82%_20%,rgba(14,165,233,0.20),transparent_26%),radial-gradient(circle_at_70%_86%,rgba(16,185,129,0.18),transparent_28%)]" />
-        <div className="relative grid gap-5 lg:grid-cols-[minmax(0,0.95fr)_minmax(420px,1.05fr)] lg:items-stretch">
-          <div className="flex min-h-[520px] flex-col justify-between rounded-[1.75rem] bg-white/70 p-5 backdrop-blur-md ring-1 ring-white/80 sm:p-7">
+      <section className="relative overflow-hidden rounded-[2rem] bg-sand p-4 shadow-sm ring-1 ring-black/5 sm:p-6 lg:min-h-[620px] lg:p-8">
+        <div className="relative grid gap-5 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:items-stretch">
+          <div className="flex flex-col justify-between rounded-[1.75rem] bg-white p-5 ring-1 ring-blue-950/5 sm:p-7">
             <div>
-              <p className="inline-flex rounded-full bg-slate-950 px-4 py-2 text-[11px] font-black uppercase tracking-[0.24em] text-white">
+              <p className="inline-flex rounded-full bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-800">
                 {copy.eyebrow}
               </p>
-              <h1 className="mt-6 max-w-[10ch] text-5xl font-black leading-[0.95] tracking-[-0.05em] text-slate-950 sm:text-6xl xl:text-7xl">
+              <h1 className="mt-6 max-w-[10ch] text-4xl font-black leading-none tracking-[-0.05em] text-slate-950 sm:text-6xl xl:text-7xl">
                 {copy.heroTitle}
               </h1>
               <p className="mt-5 max-w-xl text-base leading-7 text-slate-600 sm:text-lg">
@@ -449,7 +448,7 @@ export function HomePage() {
               </Link>
               <Link
                 to={secondaryCta.to}
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-slate-950 px-5 py-4 text-sm font-black text-white transition hover:-translate-y-0.5 hover:bg-slate-800"
+                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-blue-200 bg-white px-5 py-4 text-sm font-black text-blue-900 transition hover:bg-blue-50"
               >
                 <Plus size={17} />
                 {secondaryCta.label}
@@ -549,7 +548,7 @@ export function HomePage() {
       <section className="relative overflow-hidden rounded-[2rem] bg-slate-950 p-5 text-white shadow-sm sm:p-7 lg:p-8">
         <div className="absolute -left-28 top-10 h-80 w-80 rounded-full bg-amber-400/20 blur-3xl" />
         <div className="absolute -right-20 bottom-0 h-96 w-96 rounded-full bg-blue-500/20 blur-3xl" />
-        <div className="relative grid gap-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(520px,1.1fr)] lg:items-stretch">
+        <div className="relative grid gap-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-stretch">
           <div className="flex min-h-[460px] flex-col justify-between rounded-[1.75rem] bg-white/8 p-6 ring-1 ring-white/10 backdrop-blur-sm sm:p-8">
             <div>
               <p className="text-xs font-black uppercase tracking-[0.24em] text-amber-200">
@@ -748,7 +747,7 @@ export function HomePage() {
         </div>
       </section>
 
-      <section className="relative overflow-hidden rounded-[2rem] bg-[linear-gradient(135deg,#0f172a_0%,#1d4ed8_55%,#0f766e_100%)] p-6 text-white shadow-sm sm:p-8 lg:p-10">
+      <section className="relative overflow-hidden rounded-[2rem] sandset-dark-surface p-6 text-white shadow-sm sm:p-8 lg:p-10">
         <div className="absolute -right-16 -top-16 h-56 w-56 rounded-full bg-white/10 blur-2xl" />
         <div className="relative grid gap-6 lg:grid-cols-[1fr_auto] lg:items-center">
           <div className="max-w-2xl">
@@ -804,7 +803,7 @@ function MobileLaunchSection({ copy }: { copy: HomeCopy }) {
   return (
     <section className="relative overflow-hidden rounded-[2rem] bg-[#f4ead8] p-4 shadow-sm ring-1 ring-black/5 sm:p-6 lg:p-8">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_12%_12%,rgba(255,255,255,0.9),transparent_25%),radial-gradient(circle_at_85%_15%,rgba(37,99,235,0.18),transparent_30%),radial-gradient(circle_at_72%_88%,rgba(16,185,129,0.22),transparent_28%)]" />
-      <div className="relative grid gap-5 overflow-hidden rounded-[1.75rem] bg-slate-950 p-5 text-white shadow-2xl shadow-slate-950/15 sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(340px,0.7fr)] lg:items-center lg:p-10">
+      <div className="relative grid gap-5 overflow-hidden rounded-[1.75rem] bg-slate-950 p-5 text-white shadow-2xl shadow-slate-950/15 sm:p-7 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.7fr)] lg:items-center lg:p-10">
         <div className="absolute -left-32 bottom-0 h-72 w-72 rounded-full bg-blue-500/20 blur-3xl" />
         <div className="absolute -right-24 top-0 h-72 w-72 rounded-full bg-emerald-400/15 blur-3xl" />
 
@@ -1000,12 +999,11 @@ function TournamentFeatureCard({
 
 function VisualMatchCard({ copy }: { copy: HomeCopy }) {
   return (
-    <div className="relative min-h-[520px] overflow-hidden rounded-[1.75rem] bg-slate-950 p-5 text-white shadow-2xl shadow-slate-950/20 sm:p-6">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_16%,rgba(59,130,246,0.55),transparent_28%),radial-gradient(circle_at_86%_28%,rgba(16,185,129,0.42),transparent_26%),linear-gradient(160deg,rgba(15,23,42,0.92),rgba(15,23,42,1))]" />
+    <div className="relative sandset-court-photo flex min-h-80 flex-col overflow-hidden rounded-[1.75rem] p-5 text-white shadow-2xl shadow-slate-950/20 sm:p-6">
       <div className="absolute left-1/2 top-8 h-[78%] w-px -translate-x-1/2 bg-white/15" />
       <div className="absolute left-8 right-8 top-1/2 h-px bg-white/15" />
 
-      <div className="relative flex h-full flex-col justify-between">
+      <div className="relative flex flex-1 flex-col justify-between gap-6">
         <div>
           <div className="flex items-center justify-between gap-3">
             <span className="rounded-full bg-white/12 px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.2em] text-blue-100">
@@ -1127,7 +1125,7 @@ function ActionCard({
       <div className={`absolute -right-6 -top-8 ${tones[tone].ghost}`}>
         <span className="block scale-[4.4] opacity-70">{icon}</span>
       </div>
-      <div className="relative flex h-full flex-col justify-between">
+      <div className="relative flex flex-1 flex-col justify-between gap-6">
         <div>
           <div
             className={`flex h-12 w-12 items-center justify-center rounded-2xl shadow-lg shadow-slate-950/10 ${tones[tone].icon}`}

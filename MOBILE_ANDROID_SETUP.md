@@ -408,7 +408,8 @@ Comprueba:
 
 Comprueba:
 
-1. `notification_preferences.push_enabled` es `true`.
+1. `notification_preferences.push_enabled` es `true`, salvo que el usuario haya
+   desactivado las push expresamente.
 2. La categoria correspondiente esta activada.
 3. Existe el webhook `INSERT` sobre `public.notifications`.
 4. La funcion `send-push` esta desplegada.
@@ -468,6 +469,7 @@ git status
 - [ ] `google-services.json` colocado en `android/app`.
 - [ ] API HTTP v1 de Firebase Cloud Messaging habilitada.
 - [ ] SQL `2026-06-08_push_notifications.sql` ejecutado.
+- [ ] SQL `2026-06-08_push_opt_out_default.sql` ejecutado.
 - [ ] Supabase CLI enlazado al proyecto.
 - [ ] Secreto `FIREBASE_SERVICE_ACCOUNT_JSON` configurado.
 - [ ] Edge Function `send-push` desplegada.

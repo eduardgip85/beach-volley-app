@@ -104,7 +104,7 @@ export function EventsPage() {
 
   return (
     <section className="space-y-5">
-      <div className="overflow-hidden rounded-[2rem] bg-slate-950 p-6 text-white shadow-xl md:p-8">
+      <div className="overflow-hidden rounded-[2rem] sandset-dark-surface p-6 text-white shadow-xl md:p-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-2 text-xs font-black uppercase tracking-[0.18em] text-blue-200">
@@ -136,7 +136,7 @@ export function EventsPage() {
             </Link>
             <Link
               to="/events/create"
-              className="hidden items-center gap-2 rounded-2xl bg-yellow-300 px-5 py-3 text-sm font-black text-slate-950 transition hover:bg-yellow-200 md:inline-flex"
+              className="hidden items-center gap-2 rounded-2xl bg-court px-5 py-3 text-sm font-black text-slate-950 transition hover:bg-yellow-200 lg:inline-flex"
             >
               <Plus size={17} />
               {t("eventsPage.createEvent")}
@@ -149,6 +149,7 @@ export function EventsPage() {
             <button
               key={filter}
               type="button"
+              aria-pressed={quickFilter === filter}
               onClick={() => setQuickFilter(filter)}
               className={`rounded-full px-4 py-2.5 text-xs font-black uppercase tracking-[0.12em] transition ${
                 quickFilter === filter
@@ -165,7 +166,7 @@ export function EventsPage() {
       <Link
         to="/events/create"
         aria-label={t("eventsPage.createEvent")}
-        className="app-mobile-floating-action fixed z-[1500] flex h-14 w-14 items-center justify-center rounded-full bg-blue-600 text-white shadow-[0_14px_32px_rgba(37,99,235,0.35)] ring-4 ring-white/80 transition hover:scale-105 hover:bg-blue-700 active:scale-95 md:hidden"
+        className="app-mobile-floating-action fixed z-[1500] flex h-14 w-14 items-center justify-center rounded-full bg-blue-600 text-white shadow-[0_14px_32px_rgba(37,99,235,0.35)] ring-4 ring-white/80 transition hover:scale-105 hover:bg-blue-700 active:scale-95 lg:hidden"
       >
         <Plus size={24} />
       </Link>

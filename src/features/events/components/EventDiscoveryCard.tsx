@@ -36,7 +36,7 @@ export function EventDiscoveryCard({ event }: Props) {
   return (
     <Link to={`/events/${event.id}`} className="block h-full">
       <article
-        className={`group relative h-full overflow-hidden rounded-[1.75rem] shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-1 hover:shadow-xl ${getEventModeSurfaceClasses(
+        className={`group relative h-full overflow-hidden rounded-[1.75rem] shadow-sm ring-1 ring-slate-200 transition-shadow motion-safe:transition-[transform,box-shadow] motion-safe:hover:-translate-y-0.5 hover:shadow-lg ${getEventModeSurfaceClasses(
           event
         )} grid grid-cols-[7rem_minmax(0,1fr)] sm:block`}
       >
@@ -129,7 +129,7 @@ export function EventDiscoveryCard({ event }: Props) {
           </div>
 
           <div className="mt-4 flex items-center justify-between border-t border-slate-200/80 pt-3">
-            <span className={`text-xs font-black sm:text-sm ${isPast || isFull ? "text-slate-400" : "text-blue-600"}`}>
+            <span className={`text-xs font-black sm:text-sm ${isPast || isFull ? "text-slate-600" : "text-blue-600"}`}>
               {isPast || isFull ? t("common.viewDetails") : t("eventCard.joinNow")}
             </span>
             <ChevronRight size={17} className="text-slate-400 transition group-hover:translate-x-1" />

@@ -14,6 +14,7 @@ import {
   User,
   Users,
   UserPlus,
+  Waves,
   X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -34,10 +35,17 @@ interface NavItem {
 
 function getDesktopNavClasses(isActive: boolean) {
   return [
-    "group flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold transition-all duration-200",
+    "group relative flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold transition-all duration-200",
     isActive
-      ? "bg-white text-slate-950 shadow-sm ring-1 ring-white/70"
+      ? "bg-white text-slate-950 shadow-[0_8px_24px_rgba(2,6,23,0.2)] ring-1 ring-white/70"
       : "text-slate-300 hover:bg-white/10 hover:text-white",
+  ].join(" ");
+}
+
+function getBottomNavClasses(isActive: boolean) {
+  return [
+    "group flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-1 py-2 text-[10px] font-black transition-all",
+    isActive ? "bg-blue-100 text-blue-900" : "text-slate-500 active:bg-slate-100",
   ].join(" ");
 }
 
@@ -76,6 +84,12 @@ export function AppLayout() {
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
 
+    const desktop = window.matchMedia("(min-width: 64rem)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) setIsMobileMenuOpen(false);
+    };
+    desktop.addEventListener("change", closeOnDesktop);
+
     if (isMobileMenuOpen) {
       document.body.style.overflow = "hidden";
     } else {
@@ -83,6 +97,7 @@ export function AppLayout() {
     }
 
     return () => {
+      desktop.removeEventListener("change", closeOnDesktop);
       document.body.style.overflow = previousOverflow;
     };
   }, [isMobileMenuOpen]);
@@ -168,12 +183,17 @@ export function AppLayout() {
   ];
 
   const mobileNavItems = desktopNavItems;
+  const bottomNavItems = [
+    publicNavItems[0],
+    publicNavItems[1],
+    publicNavItems[3],
+    publicNavItems[2],
+  ];
   const showFriendsNotification = pendingFriendRequestCount > 0;
 
   return (
-    <div className="app-min-h-screen overflow-x-hidden bg-slate-100 md:flex">
-      <header className="app-safe-top app-safe-x fixed inset-x-0 top-0 z-[2100] overflow-hidden border-b border-white/10 bg-slate-950 md:hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(59,130,246,0.3),_transparent_35%),linear-gradient(180deg,_rgba(15,23,42,1)_0%,_rgba(2,6,23,1)_100%)]" />
+    <div className="app-surface app-min-h-screen lg:flex">
+      <header className="app-mobile-header fixed inset-x-0 top-0 z-[2100] overflow-hidden border-b border-slate-900/10 sandset-dark-surface shadow-lg shadow-slate-950/10 backdrop-blur-xl lg:hidden">
         <div className="relative flex items-center justify-between px-3 pb-3 pt-3">
           <Link to="/" className="flex min-w-0 items-center gap-3">
             <img
@@ -207,29 +227,28 @@ export function AppLayout() {
         </div>
       </header>
 
-      <aside className="fixed left-0 top-0 z-40 hidden h-screen w-72 overflow-y-auto overflow-x-hidden bg-slate-950 md:flex md:flex-col">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(59,130,246,0.3),_transparent_35%),linear-gradient(180deg,_rgba(15,23,42,1)_0%,_rgba(2,6,23,1)_100%)]" />
+      <aside className="fixed left-0 top-0 z-40 hidden h-dvh w-64 overflow-y-auto overflow-x-hidden sandset-dark-surface lg:flex lg:flex-col">
 
-        <div className="relative flex min-h-full flex-col p-6">
-          <div className="rounded-[1.75rem] border border-white/10 bg-white/5 p-5 backdrop-blur">
+        <div className="relative flex min-h-full flex-col p-4">
+          <div className="rounded-[1.5rem] border border-white/10 bg-white/5 p-4 backdrop-blur">
             <Link to="/" className="flex items-center gap-4">
               <img
                 src="/logo.png"
                 alt={t("app.name")}
-                className="h-14 w-14 rounded-[1.25rem] object-cover shadow-lg shadow-slate-950/30"
+                className="h-12 w-12 rounded-2xl object-cover shadow-lg shadow-slate-950/30"
               />
               <div className="min-w-0">
                 <p className="text-xs font-bold uppercase tracking-[0.3em] text-blue-300">
                   {t("app.name")}
                 </p>
-                <h1 className="mt-1 text-2xl font-black text-white">
+                <h1 className="mt-1 text-lg font-black text-white">
                   {t("app.tagline")}
                 </h1>
               </div>
             </Link>
           </div>
 
-          <div className="mt-6 rounded-[1.75rem] border border-white/10 bg-white/5 p-4 backdrop-blur">
+          <div className="mt-4 rounded-[1.5rem] border border-white/10 bg-white/5 p-3 backdrop-blur">
             {profile ? (
               <div className="flex items-center gap-3">
                 <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-600 text-lg font-black text-white shadow-lg shadow-blue-950/40">
@@ -255,7 +274,7 @@ export function AppLayout() {
             )}
           </div>
 
-          <nav className="mt-6 flex-1 space-y-2">
+          <nav className="mt-4 flex-1 space-y-1.5">
             {desktopNavItems.map((item) => {
               const Icon = item.icon;
               const shouldShowNotification =
@@ -269,7 +288,7 @@ export function AppLayout() {
                   end={item.end}
                   className={({ isActive }) => getDesktopNavClasses(isActive)}
                 >
-                  <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10 transition group-hover:bg-white/15">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 transition group-hover:bg-white/15">
                     <Icon size={18} />
                   </span>
                   <span>{item.label}</span>
@@ -290,7 +309,7 @@ export function AppLayout() {
             })}
           </nav>
 
-          <div className="rounded-[1.75rem] border border-white/10 bg-white/5 p-3 backdrop-blur">
+          <div className="rounded-[1.5rem] border border-white/10 bg-white/5 p-2 backdrop-blur">
             {isAuthenticated ? (
               <button
                 onClick={handleLogout}
@@ -333,17 +352,16 @@ export function AppLayout() {
           type="button"
           aria-label={t("nav.closeMenu")}
           onClick={() => setIsMobileMenuOpen(false)}
-          className="fixed inset-0 z-[2050] bg-slate-950/45 backdrop-blur-[2px] md:hidden"
+          className="fixed inset-0 z-[2050] bg-slate-950/45 backdrop-blur-[2px] lg:hidden"
         />
       )}
 
       <aside
         className={[
-          "app-safe-top app-safe-bottom fixed inset-y-0 left-0 z-[2200] w-[min(20rem,84vw)] overflow-hidden bg-slate-950 shadow-2xl transition-transform duration-300 md:hidden",
-          isMobileMenuOpen ? "translate-x-0" : "-translate-x-full",
+          "app-safe-top app-safe-bottom fixed inset-y-0 left-0 z-[2200] w-[min(20rem,84vw)] overflow-hidden sandset-dark-surface shadow-2xl motion-safe:transition-transform duration-300 lg:hidden",
+          isMobileMenuOpen ? "translate-x-0" : "invisible -translate-x-full",
         ].join(" ")}
       >
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(59,130,246,0.3),_transparent_35%),linear-gradient(180deg,_rgba(15,23,42,1)_0%,_rgba(2,6,23,1)_100%)]" />
         <div className="flex h-full flex-col overscroll-contain">
           <div className="relative border-b border-white/10 px-4 py-4">
             <div className="flex items-start justify-between gap-3">
@@ -453,11 +471,43 @@ export function AppLayout() {
         </div>
       </aside>
 
-      <main className="app-min-h-screen flex-1 md:ml-72">
-        <div className="app-content-shell px-3 sm:px-4 md:px-8">
+      <main className="app-min-h-screen min-w-0 flex-1 lg:ml-64">
+        <div className="app-content-shell mx-auto w-full max-w-[1600px]">
           <Outlet />
         </div>
       </main>
+
+      <nav
+        aria-label={t("nav.openMenu")}
+        className="app-bottom-nav fixed inset-x-0 bottom-0 z-[2000] border-t border-slate-200/80 bg-white/92 shadow-[0_-12px_36px_rgba(15,23,42,0.1)] backdrop-blur-xl lg:hidden"
+      >
+        <div className="mx-auto flex max-w-lg items-stretch gap-1">
+          {bottomNavItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                end={item.end}
+                className={({ isActive }) => getBottomNavClasses(isActive)}
+              >
+                <Icon size={20} strokeWidth={2.2} />
+                <span className="max-w-full truncate">{item.label}</span>
+              </NavLink>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen(true)}
+            className={getBottomNavClasses(isMobileMenuOpen)}
+            aria-label={t("nav.openMenu")}
+            aria-expanded={isMobileMenuOpen}
+          >
+            <Waves size={20} strokeWidth={2.2} />
+            <span>Menu</span>
+          </button>
+        </div>
+      </nav>
 
       <CookieConsentBanner />
     </div>

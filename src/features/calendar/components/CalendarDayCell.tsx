@@ -42,7 +42,7 @@ export function CalendarDayCell({
         <button
             type="button"
             onClick={() => onSelectDay(day)}
-        className={`relative min-h-[4.75rem] border border-slate-100 p-1.5 text-left transition-all md:min-h-28 md:p-2.5 ${
+        className={`relative min-w-0 min-h-[4.75rem] border border-slate-100 p-0.5 sm:p-1.5 text-left transition-all lg:min-h-28 lg:p-2.5 ${
                 isCurrentMonth
                     ? isWeekend
                         ? "bg-amber-50/35 text-slate-900 hover:bg-amber-50/70"
@@ -54,9 +54,9 @@ export function CalendarDayCell({
                     : ""
             }`}
         >
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-center lg:justify-start">
             <span
-            className={`flex h-8 w-8 items-center justify-center rounded-xl text-sm font-bold transition ${
+            className={`flex h-7 w-7 max-w-full items-center justify-center rounded-xl text-sm font-bold transition ${
                 isToday
                 ? "bg-blue-600 text-white shadow-sm"
                 : isSelected
@@ -68,7 +68,7 @@ export function CalendarDayCell({
             </span>
         </div>
 
-        <div className="mt-2 min-h-[14px] md:hidden">
+        <div className="mt-2 min-h-[14px] lg:hidden">
             {visibleMobileActiveEvents.length > 0 || finishedDayEvents.length > 0 ? (
                 <div className="flex flex-wrap items-center justify-center gap-1.5">
                     {visibleMobileActiveEvents.map((event) => (
@@ -88,14 +88,14 @@ export function CalendarDayCell({
 
             {remainingMobileEvents > 0 ? (
                 <div className="mt-1 text-center">
-                    <span className="inline-flex rounded-full bg-slate-100 px-1.5 py-0.5 text-[9px] font-bold text-slate-500">
+                    <span className="inline-flex rounded-full bg-slate-100 px-0.5 py-0.5 text-[9px] font-bold text-slate-500">
                     {t("calendar.moreEventsCompact", { count: remainingMobileEvents })}
                     </span>
                 </div>
             ) : null}
         </div>
 
-        <div className="mt-2 hidden space-y-1 md:block">
+        <div className="mt-2 hidden space-y-1 lg:block">
             {finishedDayEvents.length > 0 ? (
                 <div className="truncate rounded-full bg-slate-100 px-2 py-1 text-[11px] font-bold text-slate-400">
                     {t("calendar.finishedEventsCount", {

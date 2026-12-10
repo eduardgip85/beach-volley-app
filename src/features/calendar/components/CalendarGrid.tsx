@@ -30,7 +30,7 @@ export function CalendarGrid({
 
     return (
         <div className="overflow-hidden rounded-[1.75rem] border border-slate-200 bg-[linear-gradient(180deg,_#ffffff_0%,_#f8fbff_100%)] p-2 shadow-sm sm:p-3 md:p-5">
-            <div className="mb-2 grid grid-cols-7 rounded-2xl bg-slate-50 py-3 text-center text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400 sm:text-xs">
+            <div className="mb-2 grid grid-cols-7 rounded-2xl bg-slate-50 py-3 text-center text-[10px] font-bold uppercase tracking-normal text-slate-500 sm:text-xs sm:tracking-wider">
                 {weekDays.map((day) => (
                 <div key={day}>{day}</div>
                 ))}

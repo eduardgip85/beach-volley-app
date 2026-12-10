@@ -38,7 +38,7 @@ export function RankingPage() {
     return (
         <section className="space-y-6 md:space-y-8">
             <div className="overflow-hidden rounded-[2rem] bg-slate-950 shadow-sm">
-                <div className="bg-[radial-gradient(circle_at_top,_rgba(59,130,246,0.28),_transparent_35%),linear-gradient(180deg,_rgba(15,23,42,1)_0%,_rgba(2,6,23,1)_100%)] px-5 py-6 sm:px-6 md:px-8 md:py-8">
+                <div className="sandset-dark-surface px-5 py-6 sm:px-6 md:px-8 md:py-8">
                     <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
                         <div className="max-w-3xl">
                             <p className="text-xs font-bold uppercase tracking-[0.28em] text-blue-300">
