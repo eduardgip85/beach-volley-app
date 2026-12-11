@@ -4,7 +4,7 @@ android {
     namespace = "app.sandset.mobile"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "app.sandset.mobile"
+        applicationId "com.sandset.app"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
