@@ -46,8 +46,8 @@ function getDesktopNavClasses(isActive: boolean) {
 
 function getBottomNavClasses(isActive: boolean) {
   return [
-    "group flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-2xl px-1 py-2 text-[10px] font-black transition-all",
-    isActive ? "bg-blue-100 text-blue-900" : "text-slate-500 active:bg-slate-100",
+    "group flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-0.5 transition-colors",
+    isActive ? "is-current text-white" : "text-blue-100 hover:bg-white/10 active:bg-white/15",
   ].join(" ");
 }
 
@@ -509,7 +509,7 @@ export function AppLayout() {
 
       <nav
         aria-label={t("nav.mainNavigation")}
-        className="app-bottom-nav fixed inset-x-0 bottom-0 z-[2000] border-t border-slate-200/80 bg-white/92 shadow-[0_-12px_36px_rgba(15,23,42,0.1)] backdrop-blur-xl lg:hidden"
+        className="app-bottom-nav sandset-dark-surface fixed inset-x-0 bottom-0 z-[2000] border-t border-white/10 shadow-[0_-4px_20px_rgba(9,39,51,0.16)] lg:hidden"
       >
         <div className="mx-auto flex max-w-lg items-stretch gap-1">
           {bottomNavItems.map((item) => {
@@ -521,8 +521,10 @@ export function AppLayout() {
                 end={item.end}
                 className={({ isActive }) => getBottomNavClasses(isActive)}
               >
-                <Icon size={20} strokeWidth={2.2} />
-                <span className="max-w-full truncate">{item.label}</span>
+                <span className="flex h-7 w-11 max-w-full items-center justify-center rounded-full group-[.is-current]:bg-blue-100 group-[.is-current]:text-blue-950">
+                  <Icon size={19} strokeWidth={2} aria-hidden="true" />
+                </span>
+                <span className="max-w-full truncate text-[11px] leading-4 font-semibold group-[.is-current]:font-bold">{item.label}</span>
               </NavLink>
             );
           })}
@@ -535,8 +537,10 @@ export function AppLayout() {
             aria-controls="mobile-more-menu"
             aria-haspopup="dialog"
           >
-            <Ellipsis size={20} strokeWidth={2.2} />
-            <span>{t("nav.more")}</span>
+            <span className="flex h-7 w-11 max-w-full items-center justify-center rounded-full group-[.is-current]:bg-blue-100 group-[.is-current]:text-blue-950">
+              <Ellipsis size={19} strokeWidth={2} aria-hidden="true" />
+            </span>
+            <span className="max-w-full truncate text-[11px] leading-4 font-semibold group-[.is-current]:font-bold">{t("nav.more")}</span>
           </button>
         </div>
       </nav>
