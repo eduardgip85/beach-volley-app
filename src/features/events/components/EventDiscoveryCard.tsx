@@ -1,6 +1,7 @@
 import { CalendarDays, ChevronRight, MapPin, Users } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { useEventCover } from "../hooks/useEventCover";
 import { isDemoMapEvent } from "../../map/demoMapEvents";
 import { isUnlimitedEventCapacity } from "../types/event.types";
 import type { Event } from "../types/event.types";
@@ -22,6 +23,7 @@ interface Props {
 
 export function EventDiscoveryCard({ event }: Props) {
   const { t, i18n } = useTranslation();
+  const cover = useEventCover(event.imageUrl, getEventFallbackImage(event));
   const registrationsCount = event.participantCount ?? 0;
   const hasUnlimitedSpots =
     event.type !== "match" && isUnlimitedEventCapacity(event.maxParticipants);
@@ -43,7 +45,7 @@ export function EventDiscoveryCard({ event }: Props) {
       >
         <div className="relative h-full min-h-44 overflow-hidden sm:h-40">
           <img
-            src={getEventFallbackImage(event)}
+            src={cover}
             alt={event.title}
             className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
           />

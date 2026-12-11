@@ -12,6 +12,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { MapContainer, Marker, TileLayer, useMap, useMapEvents } from "react-leaflet";
 import { Link } from "react-router-dom";
+import { useEventCover } from "../../events/hooks/useEventCover";
 import type { Event } from "../../events/types/event.types";
 import { isUnlimitedEventCapacity } from "../../events/types/event.types";
 import {
@@ -262,6 +263,7 @@ function MobileEventPreview({
   onClose: () => void;
 }) {
   const { t, i18n } = useTranslation();
+  const cover = useEventCover(event.imageUrl, getEventFallbackImage(event));
   const registrations = event.participantCount ?? 0;
   const unlimited = event.type !== "match" && isUnlimitedEventCapacity(event.maxParticipants);
   const mode = event.type === "match" ? getEventModeLabel(event.mode) : null;
@@ -280,7 +282,7 @@ function MobileEventPreview({
 
       <div className="flex gap-3 p-3 pr-12">
         <img
-          src={getEventFallbackImage(event)}
+          src={cover}
           alt=""
           className="h-20 w-20 shrink-0 rounded-2xl object-cover"
         />
@@ -340,6 +342,7 @@ function MapEventListCard({
   onSelect: () => void;
 }) {
   const { t, i18n } = useTranslation();
+  const cover = useEventCover(event.imageUrl, getEventFallbackImage(event));
   const registrations = event.participantCount ?? 0;
   const unlimited = event.type !== "match" && isUnlimitedEventCapacity(event.maxParticipants);
   const mode = event.type === "match" ? getEventModeLabel(event.mode) : null;
@@ -353,7 +356,7 @@ function MapEventListCard({
     >
       <button type="button" onClick={onSelect} className="flex w-full gap-2.5 p-2.5 text-left md:gap-3 md:p-3">
         <img
-          src={getEventFallbackImage(event)}
+          src={cover}
           alt=""
           className="h-14 w-14 shrink-0 rounded-xl object-cover md:h-16 md:w-16 md:rounded-2xl"
         />

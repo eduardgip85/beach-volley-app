@@ -1,6 +1,7 @@
 import { CalendarDays, ChevronRight, MapPin } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
+import { useEventCover } from "../../events/hooks/useEventCover";
 import type { Event } from "../../events/types/event.types";
 import {
     getEventBadgeClasses,
@@ -13,7 +14,7 @@ import {
 
 export function UpcomingEventItem({ event }: { event: Event }) {
     const { t, i18n } = useTranslation();
-    const image = getEventFallbackImage(event);
+    const image = useEventCover(event.imageUrl, getEventFallbackImage(event));
     const modeLabel = event.type === "match" ? getEventModeLabel(event.mode) : null;
 
     return (

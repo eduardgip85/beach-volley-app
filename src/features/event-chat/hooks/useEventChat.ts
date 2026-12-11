@@ -116,7 +116,9 @@ export function useEventChat(
         } catch (err) {
             console.error(err);
             setError(
-                err instanceof Error && err.message
+                typeof err === "object" && err !== null && "message" in err && err.message === "sandset_restricted_chat"
+                    ? "sandset_restricted_chat"
+                    : err instanceof Error && err.message
                     ? err.message
                     : "Could not send the message"
             );

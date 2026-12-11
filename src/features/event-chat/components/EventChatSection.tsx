@@ -37,6 +37,7 @@ export function EventChatSection({
     const { t, i18n } = useTranslation();
     const [draft, setDraft] = useState("");
     const [blockedAuthors, setBlockedAuthors] = useState<string[]>([]);
+    const [reportedMessages, setReportedMessages] = useState<string[]>([]);
     const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
     const chat = useEventChat(eventId, {
@@ -46,7 +47,8 @@ export function EventChatSection({
     });
 
     const isDraftEmpty = draft.trim().length === 0;
-    const visibleMessages = chat.state.messages.filter((message) => !blockedAuthors.includes(message.senderId));
+    const visibleMessages = chat.state.messages.filter((message) =>
+        !blockedAuthors.includes(message.senderId) && !reportedMessages.includes(message.id));
     const isSendDisabled =
         !chat.state.canSend || chat.state.sending || isDraftEmpty;
 
@@ -184,6 +186,9 @@ export function EventChatSection({
                                                 </p>
                                                 {!isOwnMessage && (
                                                     <ChatMessageActions messageId={message.id} senderId={message.senderId}
+                                                        onReported={(id) => {
+                                                            setReportedMessages((current) => [...current, id]);
+                                                        }}
                                                         onBlocked={(id) => setBlockedAuthors((current) => [...current, id])} />
                                                 )}
                                             </div>
@@ -197,9 +202,12 @@ export function EventChatSection({
                 )}
             </div>
 
+            {reportedMessages.length > 0 && <p role="status" className="mt-3 text-sm text-blue-800">{t("moderation.reportSent")}</p>}
             {chat.state.error ? (
                 <p className="mt-4 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-600">
-                    {chat.state.error === "Could not load event chat"
+                    {chat.state.error === "sandset_restricted_chat"
+                        ? t("moderation.restrictedChat")
+                        : chat.state.error === "Could not load event chat"
                         ? t("eventChat.loadError")
                         : chat.state.error === "Could not send the message"
                           ? t("eventChat.sendError")

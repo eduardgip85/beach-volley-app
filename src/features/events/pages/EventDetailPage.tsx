@@ -12,6 +12,7 @@ import {
 import { Suspense, lazy, useEffect, useMemo, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { useEventCover } from "../hooks/useEventCover";
 import { createDemoMapEvents } from "../../map/demoMapEvents";
 import { buildSeoTitle, getAbsoluteUrl } from "../../../shared/seo/seo";
 import { usePageSeo } from "../../../shared/seo/usePageSeo";
@@ -32,7 +33,8 @@ import {
   unregisterFromEvent,
   type EventParticipant,
 } from "../../registrations/services/registrations.service";
-import { getEventDetailSummary } from "../services/events.service";
+import { getEventDetailSummary, invalidateEventServiceCache } from "../services/events.service";
+import { EventReportForm } from "../../moderation/EventReportForm";
 import { isUnlimitedEventCapacity } from "../types/event.types";
 import type { Event } from "../types/event.types";
 import {
@@ -280,6 +282,7 @@ function LiveEventDetailPage() {
   >([]);
   const [summaryAnchor, setSummaryAnchor] = useState<HTMLDivElement | null>(null);
   const seoImage = event ? getAbsoluteUrl(getEventFallbackImage(event)) : undefined;
+  const cover = useEventCover(event?.imageUrl, event ? getEventFallbackImage(event) : "");
   const seoDescription = event
     ? getEventSeoDescription(event, i18n.language)
     : error || t("eventDetail.noDescription");
@@ -747,9 +750,7 @@ function LiveEventDetailPage() {
         <div
           className="relative grid min-h-56 content-end bg-cover bg-center px-5 py-5 sm:min-h-[290px] sm:px-8 sm:py-8"
           style={{
-            backgroundImage: `linear-gradient(180deg, rgba(9,39,51,0.22), rgba(9,39,51,0.92) 85%), url('${getEventFallbackImage(
-              event
-            )}')`,
+            backgroundImage: `linear-gradient(180deg, rgba(9,39,51,0.22), rgba(9,39,51,0.92) 85%), url('${cover}')`,
           }}
         >
           <div className="relative z-10 flex min-w-0 flex-col gap-3">
@@ -1196,6 +1197,12 @@ function LiveEventDetailPage() {
           </div>
 
           <div ref={setSummaryAnchor} className="scroll-mt-[calc(5rem+var(--safe-area-top))]" />
+          {profile && profile.id !== event.createdBy && (
+            <EventReportForm eventId={event.id} onReported={() => {
+              invalidateEventServiceCache();
+              void navigate("/events", { replace: true });
+            }} />
+          )}
           <div className="rounded-3xl bg-white p-6 shadow-sm">
             <h2 className="text-lg font-black text-slate-950">
               {t("eventDetail.snapshot")}

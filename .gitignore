@@ -23,6 +23,8 @@ sql/*
 !sql/2026-06-08_push_notifications.sql
 !sql/2026-06-08_push_opt_out_default.sql
 !sql/2026-12-11_chat_moderation.sql
+!sql/2026-12-11_content_review.sql
+!sql/2026-12-11_event_covers.sql
 !supabase/
 supabase/*
 !supabase/functions/
@@ -33,6 +35,8 @@ supabase/functions/*
 !supabase/functions/delete-account/index.ts
 !supabase/functions/send-push/
 !supabase/functions/send-push/index.ts
+!supabase/functions/cleanup-event-covers/
+!supabase/functions/cleanup-event-covers/index.ts
 
 # Mobile credentials must never be committed
 android/app/google-services.json

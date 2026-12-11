@@ -278,6 +278,12 @@ export function AdminUsersPage() {
                       >
                         {t("adminUsers.viewProfile")}
                       </Link>
+                      {user.role !== "admin" && (
+                        <Link to={`/admin/moderation?player=${encodeURIComponent(user.id)}`}
+                          className="mt-1 inline-flex rounded-xl px-3 py-2 text-xs font-bold text-blue-800 hover:bg-blue-50">
+                          {t("moderation.restrictions")}
+                        </Link>
+                      )}
                     </td>
                   </tr>
                 ))}

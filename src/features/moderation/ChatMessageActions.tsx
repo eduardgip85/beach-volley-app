@@ -4,10 +4,11 @@ import { useTranslation } from "react-i18next";
 import { PlayerBlockButton } from "./PlayerBlockButton";
 import { reportChatMessage, reportReasons, type ReportReason } from "./moderation.service";
 
-export function ChatMessageActions({ messageId, senderId, onBlocked }: {
+export function ChatMessageActions({ messageId, senderId, onBlocked, onReported }: {
     messageId: string;
     senderId: string;
     onBlocked: (playerId: string) => void;
+    onReported?: (messageId: string) => void;
 }) {
     const { t } = useTranslation();
     const [reason, setReason] = useState<ReportReason>("harassment");
@@ -18,6 +19,7 @@ export function ChatMessageActions({ messageId, senderId, onBlocked }: {
         try {
             await reportChatMessage(messageId, reason);
             setStatus("sent");
+            onReported?.(messageId);
         } catch {
             setStatus("error");
         }

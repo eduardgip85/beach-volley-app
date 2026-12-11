@@ -369,6 +369,10 @@ export function useEventForm({ initialEvent, initialType, onSubmit }: UseEventFo
             latitude,
             longitude,
             startDate,
+            ...(initialEvent?.endDate ? {
+                endDate: new Date(Date.parse(startDate) + Math.max(0,
+                    Date.parse(initialEvent.endDate) - Date.parse(initialEvent.startDate))).toISOString(),
+            } : {}),
             maxParticipants: resolvedMaxParticipants,
             imageUrl,
             tournamentSettings:
@@ -393,7 +397,8 @@ export function useEventForm({ initialEvent, initialType, onSubmit }: UseEventFo
         });
         } catch (err) {
         console.error(err);
-        setError(getErrorMessage(err, i18n.t("eventForm.errors.saveFailed")));
+        const message = getErrorMessage(err, i18n.t("eventForm.errors.saveFailed"));
+        setError(message === "sandset_restricted_events" ? i18n.t("moderation.restrictedEvents") : message);
         } finally {
         setSubmitting(false);
         }

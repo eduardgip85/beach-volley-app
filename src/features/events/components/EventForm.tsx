@@ -1,5 +1,5 @@
 import { AlertCircle, HelpCircle, Info, MapPin, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import type { Dispatch, FormEvent, ReactNode, SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
 import { LocationPickerMap } from "./LocationPickerMap";
@@ -47,6 +47,7 @@ interface EventFormProps {
     submittingLabel: string;
     cancelLabel?: string;
     extraActions?: ReactNode;
+    customCover?: ReactNode;
 
     onSubmit: (event: FormEvent<HTMLFormElement>) => void;
     onCancel: () => void;
@@ -224,7 +225,7 @@ function FormSectionCard({
 }) {
     return (
         <section
-            className={`rounded-3xl border border-slate-200 bg-slate-50/70 p-5 ${className}`}
+            className={`min-w-0 rounded-2xl border border-slate-200/80 bg-slate-50/60 p-3.5 sm:rounded-3xl sm:p-5 ${className}`}
         >
             <div>
                 <h3 className="text-lg font-black text-slate-950">{title}</h3>
@@ -259,6 +260,7 @@ export function EventForm({
     longitude,
     locationSearch,
     imageUrl,
+    customCover,
     error,
     submitting,
     searchingLocation,
@@ -342,6 +344,7 @@ export function EventForm({
         },
     ];
     const coverOptions = getEventCoverOptions(type);
+    const fieldId = useId();
 
     useEffect(() => {
         if (!error || !onDismissError) {
@@ -572,7 +575,7 @@ export function EventForm({
             <form
                 data-tour-target="create"
                 onSubmit={onSubmit}
-                className="rounded-4xl bg-white p-6 shadow-sm md:p-8"
+                className="@container min-w-0 rounded-3xl border border-slate-200/70 bg-white p-3 shadow-sm sm:p-5 xl:p-6"
             >
                 <div className="space-y-6">
                     <FormSectionCard
@@ -581,10 +584,11 @@ export function EventForm({
                     >
                         <div className="space-y-5">
                             <div>
-                                <label className="text-xs font-bold uppercase tracking-widest text-slate-900">
+                                <label htmlFor={`${fieldId}-title`} className="text-xs font-bold uppercase tracking-widest text-slate-900">
                                     {t("eventForm.title")}
                                 </label>
                                 <input
+                                    id={`${fieldId}-title`}
                                     placeholder={t("eventForm.titlePlaceholder")}
                                     value={title}
                                     onChange={(event) => setTitle(event.target.value)}
@@ -594,10 +598,11 @@ export function EventForm({
                             </div>
 
                             <div>
-                                <label className="text-xs font-bold uppercase tracking-widest text-slate-900">
+                                <label htmlFor={`${fieldId}-description`} className="text-xs font-bold uppercase tracking-widest text-slate-900">
                                     {t("eventForm.description")}
                                 </label>
                                 <textarea
+                                    id={`${fieldId}-description`}
                                     placeholder={t("eventForm.descriptionPlaceholder")}
                                     value={description}
                                     onChange={(event) => setDescription(event.target.value)}
@@ -608,7 +613,7 @@ export function EventForm({
                     </FormSectionCard>
 
                     <section
-                        className={`space-y-6 rounded-3xl p-5 ${eventConfigurationSurface.wrapper}`}
+                        className={`min-w-0 space-y-5 rounded-2xl p-3.5 sm:rounded-3xl sm:p-5 ${eventConfigurationSurface.wrapper}`}
                     >
                         <div>
                             <p
@@ -629,10 +634,11 @@ export function EventForm({
                                 {t("eventForm.eventType")}
                             </label>
 
-                            <div className="mt-2 grid grid-cols-3 rounded-2xl bg-white p-1">
+                            <div className="mt-2 grid gap-1 rounded-2xl bg-white p-1 @xs:grid-cols-3">
                                 <button
                                     type="button"
                                     onClick={() => setType("match")}
+                                    aria-pressed={type === "match"}
                                     className={getSegmentButtonClass(
                                         type === "match",
                                         getEventTypeSelectionClasses("match", mode)
@@ -644,6 +650,7 @@ export function EventForm({
                                 <button
                                     type="button"
                                     onClick={() => setType("open_play")}
+                                    aria-pressed={type === "open_play"}
                                     className={getSegmentButtonClass(
                                         type === "open_play",
                                         getEventTypeSelectionClasses("open_play", mode)
@@ -655,6 +662,7 @@ export function EventForm({
                                 <button
                                     type="button"
                                     onClick={() => setType("tournament")}
+                                    aria-pressed={type === "tournament"}
                                     className={getSegmentButtonClass(
                                         type === "tournament",
                                         getEventTypeSelectionClasses("tournament", mode)
@@ -679,7 +687,8 @@ export function EventForm({
                                 </p>
                             </div>
 
-                            <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                            {customCover}
+                            <div className="mt-4 grid grid-cols-2 gap-2.5 @md:grid-cols-3">
                                 {coverOptions.map((coverOption) => {
                                     const isSelected =
                                         imageUrl === coverOption.imageUrl;
@@ -692,6 +701,7 @@ export function EventForm({
                                                 setImageUrl(coverOption.imageUrl)
                                             }
                                             aria-label={t(coverOption.titleKey)}
+                                            aria-pressed={isSelected}
                                             className={`group relative overflow-hidden rounded-3xl border bg-white text-left transition ${
                                                 isSelected
                                                     ? "border-blue-500 shadow-[0_16px_36px_rgba(37,99,235,0.18)] ring-2 ring-blue-200"
@@ -699,7 +709,7 @@ export function EventForm({
                                             }`}
                                         >
                                             <div
-                                                className="h-48 bg-cover bg-center transition duration-300 group-hover:scale-[1.02]"
+                                                className="aspect-video min-h-20 bg-cover bg-center motion-safe:transition-transform motion-safe:group-hover:scale-[1.02]"
                                                 style={{
                                                     backgroundImage: `linear-gradient(180deg, rgba(15,23,42,0.06) 0%, rgba(15,23,42,0.18) 100%), url('${coverOption.imageUrl}')`,
                                                 }}
@@ -1213,12 +1223,13 @@ export function EventForm({
                     >
                         <div className="space-y-5">
                             <div>
-                                <label className="text-xs font-bold uppercase tracking-widest text-slate-900">
+                                <label htmlFor={`${fieldId}-location`} className="text-xs font-bold uppercase tracking-widest text-slate-900">
                                     {t("eventForm.searchLocation")}
                                 </label>
 
                                 <div className="mt-2 flex flex-col gap-3 sm:flex-row">
                                     <input
+                                        id={`${fieldId}-location`}
                                         placeholder={t(
                                             "eventForm.searchLocationPlaceholder"
                                         )}
@@ -1295,11 +1306,12 @@ export function EventForm({
                     </FormSectionCard>
 
                     <div
-                        className={`grid gap-3 pt-2 ${
+                        className={`grid gap-3 border-t border-slate-200 pt-4 ${
                             extraActions ? "sm:grid-cols-3" : "sm:grid-cols-2"
                         }`}
                     >
                         <button
+                            type="submit"
                             disabled={submitting}
                             className="rounded-2xl bg-blue-600 px-5 py-4 font-bold text-white shadow-sm disabled:opacity-60"
                         >
@@ -1309,7 +1321,7 @@ export function EventForm({
                         <button
                             type="button"
                             onClick={onCancel}
-                            className="rounded-2xl bg-blue-50 px-5 py-4 font-bold text-blue-700"
+                            className="rounded-2xl border border-slate-200 bg-white px-5 py-4 font-bold text-slate-700 hover:bg-slate-50"
                         >
                             {resolvedCancelLabel}
                         </button>

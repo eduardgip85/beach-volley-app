@@ -279,6 +279,30 @@ players in the same event and an administrator: report a message, block and
 unblock its author, verify that new invitations and friend requests are rejected
 while blocked, and confirm the moderator's action in Admin → Chat moderation.
 
+Then apply `sql/2026-12-11_content_review.sql`. Verify with the same accounts that
+reported events and messages are hidden, dismissal makes content visible again
+when no other report keeps it hidden, and temporary/permanent restrictions for
+event creation and chat are enforced independently. Check the existing public
+and private event detail flows after applying the migration.
+
+### Temporary event photos
+
+1. Apply `sql/2026-12-11_event_covers.sql` before enabling uploads. The private
+   Storage bucket keeps the photo file; `events.image_url` stores its reference.
+2. Set a random `EVENT_COVER_CLEANUP_SECRET` as an Edge Function secret.
+   Deploy `cleanup-event-covers` with `--no-verify-jwt`; the function validates
+   its own `x-cleanup-secret` header and uses the service role only on the server.
+3. Use [Supabase Cron](https://supabase.com/docs/guides/functions/schedule-functions)
+   to send a POST to `/functions/v1/cleanup-event-covers` every 15 minutes.
+   Keep the header value in Vault if scheduling via SQL. Run the job once and
+   check for HTTP 200 before publishing.
+4. Verify that a public cover is viewable and a private cover is inaccessible
+   to an unauthorized account. A finished event keeps its uploaded cover for
+   24 hours after its scheduled end (`events.end_date`) and then falls back
+   to a built-in cover. Existing signed links can last up to five minutes.
+   Storage deletion occurs on the next successful job run after expiry;
+   abandoned uploads are eligible after one hour.
+
 This repo keeps project SQL that still needs to be applied manually in Supabase inside:
 
 ```text

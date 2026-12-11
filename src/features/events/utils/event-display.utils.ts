@@ -148,7 +148,7 @@ export function getEventVisibilityBadgeClasses(visibility: EventVisibility) {
 }
 
 export function getEventFallbackImage(event: Event) {
-    if (event.imageUrl) {
+    if (event.imageUrl && !event.imageUrl.startsWith("event-cover:")) {
         return event.imageUrl;
     }
 

@@ -8,10 +8,10 @@ export function TermsPage() {
 
   const copy = isSpanish
     ? {
-        title: "Terminos de uso",
+        title: "Términos de uso",
         description:
           "Condiciones basicas para utilizar Sandset y participar en la comunidad.",
-        updated: "Ultima actualizacion: 5 de junio de 2026",
+        updated: "Última actualización: 11 de diciembre de 2026",
         serviceTitle: "Servicio",
         serviceBody:
           "Sandset permite descubrir, crear y gestionar eventos de voley playa, open plays, partidos, torneos, perfiles, amistades, resultados, ranking e ideas de producto. El producto puede cambiar con el tiempo.",
@@ -35,9 +35,16 @@ export function TermsPage() {
         ideasTitle: "Ideas y contenido enviado",
         ideasBody:
           "Si propones ideas, votas o envias contenido, concedes a Sandset permiso para revisarlo, moderarlo, mostrarlo dentro de la app y usarlo para priorizar o desarrollar funcionalidades sin obligacion de compensacion.",
-        moderationTitle: "Moderacion",
+        moderationTitle: "Denuncias, moderación y restricciones",
         moderationBody:
-          "Sandset puede ocultar contenido, borrar ideas, limitar funciones, cancelar eventos o suspender cuentas si detecta abuso, fraude, riesgo para usuarios o incumplimiento de estos terminos.",
+          "Sandset puede moderar contenido y limitar funciones ante abuso, fraude, riesgos para la comunidad o incumplimientos de estos términos.",
+        moderationItems: [
+          "Puedes denunciar eventos y mensajes de chat. El contenido denunciado queda oculto mientras un administrador lo revisa. Si se descarta la denuncia, el contenido podrá volver a mostrarse si ninguna otra decisión justifica mantenerlo oculto.",
+          "Para revisar cada caso, el equipo de moderación puede consultar el contenido denunciado, el motivo, la cuenta que lo publicó y la cuenta que lo denunció. El uso malintencionado de las denuncias también puede dar lugar a medidas de moderación.",
+          "Si acumulas más de tres denuncias confirmadas por incumplir estos términos (cuatro o más), Sandset podrá restringir la creación de eventos, el envío de mensajes de chat o ambas funciones. Las denuncias pendientes o descartadas quedan fuera del recuento. Un administrador decidirá la medida según la gravedad y la reincidencia. La restricción puede ser temporal o permanente.",
+          "Ante un incumplimiento grave o un riesgo inmediato para otros usuarios, Sandset puede actuar antes de alcanzar ese umbral.",
+          "Puedes bloquear a otro jugador para ocultar sus mensajes y evitar nuevas solicitudes e invitaciones entre ambos. Puedes desbloquearlo en Ajustes. El bloqueo personal conserva las inscripciones existentes.",
+        ],
         liabilityTitle: "Responsabilidad",
         liabilityBody:
           "El servicio se ofrece tal como esta y segun disponibilidad razonable. Sandset intentara mantener la plataforma segura y operativa, pero no garantiza ausencia total de errores, interrupciones o perdida de disponibilidad.",
@@ -49,7 +56,7 @@ export function TermsPage() {
         title: "Terms of Use",
         description:
           "Basic conditions for using Sandset and taking part in the community.",
-        updated: "Last updated: June 5, 2026",
+        updated: "Last updated: December 11, 2026",
         serviceTitle: "Service",
         serviceBody:
           "Sandset lets users discover, create and manage beach volleyball events, open plays, matches, tournaments, profiles, friendships, results, ranking and product ideas. The product may change over time.",
@@ -73,9 +80,16 @@ export function TermsPage() {
         ideasTitle: "Ideas and submitted content",
         ideasBody:
           "If you submit ideas, votes or content, you allow Sandset to review, moderate, display it inside the app and use it to prioritize or develop features without compensation obligation.",
-        moderationTitle: "Moderation",
+        moderationTitle: "Reports, moderation and restrictions",
         moderationBody:
-          "Sandset may hide content, delete ideas, limit features, cancel events or suspend accounts if it detects abuse, fraud, risk to users or breach of these terms.",
+          "Sandset may moderate content and limit features in response to abuse, fraud, risks to the community or breaches of these terms.",
+        moderationItems: [
+          "You can report events and chat messages. Reported content is hidden while an administrator reviews it. If a report is dismissed, the content may become visible again unless another moderation decision keeps it hidden.",
+          "To review each case, the moderation team can see the reported content, the reason, the account that posted it and the account that reported it. Misuse of the reporting system can also lead to moderation action.",
+          "If more than three reports against you are upheld for breaches of these terms (four or more), Sandset may restrict your ability to create events, send chat messages or both. Pending and dismissed reports are excluded from the count. An administrator decides what action to take based on the severity and recurrence of the breaches. Restrictions may be temporary or permanent.",
+          "Sandset may act before that threshold is reached in cases of serious violations or immediate risk to other users.",
+          "You can block another player to hide their messages and prevent new requests and invitations between you. You can unblock them in Settings. Personal blocks preserve existing registrations.",
+        ],
         liabilityTitle: "Liability",
         liabilityBody:
           "The service is provided as available within reasonable limits. Sandset will try to keep the platform secure and operational, but does not guarantee that errors, interruptions or downtime will never occur.",
@@ -124,6 +138,9 @@ export function TermsPage() {
 
       <LegalSection title={copy.moderationTitle}>
         <p>{copy.moderationBody}</p>
+        <ul className="mt-3 list-disc space-y-3 pl-5">
+          {copy.moderationItems.map((item) => <li key={item}>{item}</li>)}
+        </ul>
       </LegalSection>
 
       <LegalSection title={copy.liabilityTitle}>
