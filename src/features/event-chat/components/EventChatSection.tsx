@@ -8,6 +8,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { useEventChat } from "../hooks/useEventChat";
+import { ChatMessageActions } from "../../moderation/ChatMessageActions";
 
 interface EventChatSectionProps {
     eventId: string;
@@ -35,6 +36,7 @@ export function EventChatSection({
 }: EventChatSectionProps) {
     const { t, i18n } = useTranslation();
     const [draft, setDraft] = useState("");
+    const [blockedAuthors, setBlockedAuthors] = useState<string[]>([]);
     const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
     const chat = useEventChat(eventId, {
@@ -44,6 +46,7 @@ export function EventChatSection({
     });
 
     const isDraftEmpty = draft.trim().length === 0;
+    const visibleMessages = chat.state.messages.filter((message) => !blockedAuthors.includes(message.senderId));
     const isSendDisabled =
         !chat.state.canSend || chat.state.sending || isDraftEmpty;
 
@@ -66,7 +69,7 @@ export function EventChatSection({
         try {
             await chat.actions.sendMessage(draft);
             setDraft("");
-        } catch (_error) {
+        } catch {
             return;
         }
     }
@@ -106,7 +109,7 @@ export function EventChatSection({
                             />
                         ))}
                     </div>
-                ) : chat.state.messages.length === 0 ? (
+                ) : visibleMessages.length === 0 ? (
                     <div className="flex h-[360px] flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-white px-6 py-10 text-center">
                         <MessageSquare size={22} className="text-blue-500" />
                         <p className="mt-4 text-sm font-bold text-slate-900">
@@ -118,7 +121,7 @@ export function EventChatSection({
                     </div>
                 ) : (
                     <div className="h-[360px] space-y-3 overflow-y-auto pr-1">
-                        {chat.state.messages.map((message) => {
+                        {visibleMessages.map((message) => {
                             const isOwnMessage = message.senderId === currentUserId;
 
                             return (
@@ -179,6 +182,10 @@ export function EventChatSection({
                                                         i18n.language
                                                     )}
                                                 </p>
+                                                {!isOwnMessage && (
+                                                    <ChatMessageActions messageId={message.id} senderId={message.senderId}
+                                                        onBlocked={(id) => setBlockedAuthors((current) => [...current, id])} />
+                                                )}
                                             </div>
                                         </div>
                                     </div>

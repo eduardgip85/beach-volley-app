@@ -272,6 +272,13 @@ Notes:
 
 ## SQL Notes
 
+Before deploying chat moderation, apply
+`sql/2026-12-11_chat_moderation.sql` once to the Supabase database with the existing
+chat, friend request, event invitation and tournament tables. Test with two
+players in the same event and an administrator: report a message, block and
+unblock its author, verify that new invitations and friend requests are rejected
+while blocked, and confirm the moderator's action in Admin → Chat moderation.
+
 This repo keeps project SQL that still needs to be applied manually in Supabase inside:
 
 ```text

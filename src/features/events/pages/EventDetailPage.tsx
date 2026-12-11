@@ -1055,6 +1055,7 @@ function LiveEventDetailPage() {
 
           {canAccessEventChat && profile ? (
             <EventChatSection
+              key={`${event.id}:${profile.id}`}
               eventId={event.id}
               currentUserId={profile.id}
               canSend={!isClosedEvent}

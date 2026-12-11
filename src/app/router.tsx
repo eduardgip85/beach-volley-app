@@ -210,6 +210,11 @@ const AdminIdeasPage = lazyWithReload(() =>
     default: module.AdminIdeasPage,
   }))
 );
+const AdminModerationPage = lazyWithReload(() =>
+  import("../features/admin/pages/AdminModerationPage").then((module) => ({
+    default: module.AdminModerationPage,
+  }))
+);
 const AdminDeletionRequestsPage = lazyWithReload(() =>
   import("../features/admin/pages/AdminDeletionRequestsPage").then((module) => ({
     default: module.AdminDeletionRequestsPage,
@@ -376,6 +381,10 @@ export const router = createBrowserRouter([
               {
                 path: "deletion-requests",
                 element: withSuspense(<AdminDeletionRequestsPage />),
+              },
+              {
+                path: "moderation",
+                element: withSuspense(<AdminModerationPage />),
               },
             ],
           },

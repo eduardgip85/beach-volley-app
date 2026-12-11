@@ -38,6 +38,14 @@ export function AdminDashboardPage() {
 
   const shortcuts: AdminShortcut[] = [
     {
+      title: t("moderation.adminTitle"),
+      description: t("moderation.adminBody"),
+      cta: t("adminHub.open"),
+      path: "/admin/moderation",
+      icon: ShieldCheck,
+      accent: "rose",
+    },
+    {
       title: t("adminHub.shortcuts.statsTitle"),
       description: t("adminHub.shortcuts.statsDescription"),
       cta: t("adminHub.open"),

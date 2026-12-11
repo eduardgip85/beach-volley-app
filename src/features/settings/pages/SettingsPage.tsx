@@ -13,6 +13,7 @@ import { PreferencesSettingsForm } from "../components/PreferencesSettingsForm";
 import { ProfileSettingsForm } from "../components/ProfileSettingsForm";
 import { SettingsSection } from "../components/SettingsSection";
 import { useSettings } from "../hooks/useSettings";
+import { BlockedPlayersSection } from "../../moderation/BlockedPlayersSection";
 
 export function SettingsPage() {
     const { t } = useTranslation();
@@ -66,6 +67,14 @@ export function SettingsPage() {
                 description={t("settings.equipment.description")}
             >
                 <EquipmentVerificationCard embedded collapsible={false} />
+            </SettingsSection>
+
+            <SettingsSection
+                icon={<ShieldCheck size={24} />}
+                title={t("moderation.blockedUsers")}
+                description={t("moderation.blockedUsersBody")}
+            >
+                <BlockedPlayersSection key={profile.id} />
             </SettingsSection>
 
             <SettingsSection

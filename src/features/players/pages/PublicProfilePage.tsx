@@ -21,6 +21,7 @@ import type {
     PreferredPlayDay,
 } from "../../auth/types/auth.types";
 import { useAuth } from "../../auth/context/AuthContext";
+import { PlayerBlockButton } from "../../moderation/PlayerBlockButton";
 import { formatCompetitiveRating } from "../../ratings/utils/rating-display.utils";
 import { PublicRecentMatchesSection } from "../components/PublicRecentMatchesSection";
 import { usePublicProfile } from "../hooks/usePublicProfile";
@@ -258,6 +259,7 @@ export function PublicProfilePage() {
                     </div>
 
                     <div className="flex flex-col gap-3 sm:flex-row">
+                        {profile && userId && profile.id !== userId && <PlayerBlockButton key={userId} playerId={userId} />}
                         {relationshipStatus === "self" ? (
                             <Link
                                 to="/profile"

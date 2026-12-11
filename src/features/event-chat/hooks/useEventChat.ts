@@ -34,22 +34,19 @@ export function useEventChat(
     const { canAccess, canSend, currentUserId } = options;
 
     const [messages, setMessages] = useState<EventChatMessage[]>([]);
-    const [loading, setLoading] = useState(Boolean(eventId && canAccess));
+    const [loadedEventId, setLoadedEventId] = useState<string>();
     const [sending, setSending] = useState(false);
     const [error, setError] = useState("");
 
     useEffect(() => {
-        if (!eventId || !canAccess) {
-            setMessages([]);
-            setLoading(false);
-            setError("");
-            return;
-        }
+        if (!eventId || !canAccess) return;
 
         const currentEventId = eventId;
         let isActive = true;
+        let latestRequest = 0;
 
         async function refreshMessages() {
+            const request = ++latestRequest;
             try {
                 if (isActive) {
                     setError("");
@@ -57,27 +54,28 @@ export function useEventChat(
 
                 const data = await getEventChatMessages(currentEventId);
 
-                if (isActive) {
-                    setMessages((currentMessages) =>
-                        currentMessages.length === 0
-                            ? data
-                            : mergeEventChatMessages([...currentMessages, ...data])
-                    );
+                if (isActive && request === latestRequest) {
+                    setMessages(data);
                 }
             } catch (err) {
                 console.error(err);
 
-                if (isActive) {
+                if (isActive && request === latestRequest) {
                     setError("Could not load event chat");
                 }
             } finally {
-                if (isActive) {
-                    setLoading(false);
+                if (isActive && request === latestRequest) {
+                    setLoadedEventId(currentEventId);
                 }
             }
         }
 
-        void refreshMessages();
+        void Promise.resolve().then(() => { if (isActive) void refreshMessages(); });
+        function refreshVisibleChat() {
+            if (document.visibilityState === "visible") void refreshMessages();
+        }
+        const timer = window.setInterval(refreshVisibleChat, 20_000);
+        document.addEventListener("visibilitychange", refreshVisibleChat);
 
         const channel = supabase
             .channel(`event-chat:${currentEventId}`)
@@ -97,9 +95,11 @@ export function useEventChat(
 
         return () => {
             isActive = false;
+            window.clearInterval(timer);
+            document.removeEventListener("visibilitychange", refreshVisibleChat);
             void supabase.removeChannel(channel);
         };
-    }, [canAccess, eventId]);
+    }, [canAccess, currentUserId, eventId]);
 
     async function submitMessage(body: string) {
         if (!eventId || !currentUserId || !canAccess || !canSend) {
@@ -128,8 +128,8 @@ export function useEventChat(
 
     return {
         state: {
-            messages,
-            loading,
+            messages: canAccess && loadedEventId === eventId ? messages : [],
+            loading: Boolean(canAccess && eventId && loadedEventId !== eventId),
             sending,
             error,
             canAccess,

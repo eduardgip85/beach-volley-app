@@ -22,6 +22,7 @@ sql/*
 !sql/2026-06-08_account_deletion_requests.sql
 !sql/2026-06-08_push_notifications.sql
 !sql/2026-06-08_push_opt_out_default.sql
+!sql/2026-12-11_chat_moderation.sql
 !supabase/
 supabase/*
 !supabase/functions/

@@ -55,12 +55,13 @@ export async function getEventChatMessages(
         .from("event_chat_messages")
         .select(eventChatMessageSelect)
         .eq("event_id", eventId)
-        .order("created_at", { ascending: true })
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false })
         .limit(100);
 
     if (error) throw error;
 
-    return (data ?? []).map((row) =>
+    return (data ?? []).reverse().map((row) =>
         mapEventChatMessage(row as EventChatMessageRow)
     );
 }
